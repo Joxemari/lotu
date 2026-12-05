@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOTU · Kickstarter (maqueta)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@300;400;600&family=JetBrains+Mono&display=swap">
+<style>
+/* VOICE work: a campaign page mock-up that doubles as a production brief
+   IDEA a Kickstarter project page in LOTU's own data-plate language, with the brief folded in as orange margin notes
+   PICTURE the assembly animation in the video slot, then renders standing in for every future photo
+   COLOUR paper #F2F1EE, ink #1B1C1E, signal #F44611 only for notes and the one call to action
+   TYPE Barlow Semi Condensed + JetBrains Mono
+   LAYOUT story column + sticky rewards column on a laptop; one column on a phone, rewards after the story */
+:root{--paper:#F2F1EE;--ink:#1B1C1E;--muted:#5E6064;--signal:#F44611;--hair:#C9C8C3;--card:#FFFFFF;--slot:#DADAD6;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:17px/1.55 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:18px}
+.bar{border-bottom:2px solid var(--ink);background:var(--paper);position:sticky;top:0;z-index:5}
+.bar .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:12px}
+.bar img{height:30px;display:block}
+.switch{display:flex;align-items:center;gap:10px}
+.switch button{font:600 13px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:9px 12px;cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.head{padding-block:32px 16px}
+h1{font-weight:300;font-size:clamp(40px,6vw,72px);line-height:1;margin:0 0 10px;letter-spacing:-.02em}
+.sub{margin:0;max-width:62ch;font-size:20px}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;padding-bottom:32px}
+.video{background:#000;border:2px solid var(--ink);aspect-ratio:16/9;position:relative}
+.video video{width:100%;height:100%;display:block;object-fit:contain;background:var(--paper)}
+.fund{border:2px solid var(--ink);background:var(--card);padding:20px;display:flex;flex-direction:column;gap:14px}
+.fund .big{font-weight:600;font-size:36px;line-height:1}
+.fund .prog{height:8px;background:var(--hair)}
+.fund .prog i{display:block;height:100%;width:0;background:var(--signal)}
+.cta{display:block;text-align:center;border:2px solid var(--ink);background:var(--signal);color:var(--ink);font:600 15px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:16px;text-decoration:none}
+.cta.ghost{background:transparent}
+.tabs{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.tabs .wrap{display:flex;gap:24px;flex-wrap:wrap;padding-block:12px;font:600 13px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.tabs a{color:var(--ink);text-decoration:none}
+.tabs a.on{border-bottom:3px solid var(--signal);padding-bottom:4px}
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;padding-block:32px}
+.story>section{padding-bottom:40px;margin-bottom:40px;border-bottom:1px solid var(--hair)}
+h2{font-weight:600;font-size:34px;line-height:1.05;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-weight:600;font-size:22px;margin:0 0 8px}
+.story p{margin:0 0 14px;max-width:64ch}
+figure{margin:0 0 16px;position:relative;background:var(--slot)}
+figure img,figure video{display:block;width:100%;height:auto}
+.tag{position:absolute;left:10px;top:10px;background:rgba(242,241,238,.92);border:1px solid var(--ink);padding:3px 7px;font:12px/16px "JetBrains Mono",monospace}
+.slot{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:16px;font:13px/18px "JetBrains Mono",monospace;color:var(--muted);background:repeating-linear-gradient(135deg,#dcdcd8 0 12px,#d4d4cf 12px 24px)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cap{font:12px/16px "JetBrains Mono",monospace;color:var(--muted);padding:6px 0 0;background:var(--paper)}
+.note{border-left:4px solid var(--signal);background:#fff;padding:14px 16px;margin:0 0 18px;font-size:16px;line-height:1.45}
+.note b.k{font:600 12px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--signal);display:block;margin-bottom:6px}
+.note ul{margin:6px 0 0;padding-left:18px}
+body.backer .note,body.backer .tag.prod{display:none}
+.plate{border-top:2px solid var(--ink);font:13px/18px "JetBrains Mono",monospace}
+.plate div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--hair)}
+.plate span:first-child{color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+th{font:600 12px/1.2 "Barlow Semi Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:2px solid var(--ink)}
+td.n{font-family:"JetBrains Mono",monospace;font-size:13px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-top:8px}
+.steps div{padding:12px 8px 0;border-right:1px solid var(--hair);font-size:14px;line-height:1.3}
+.steps div:last-child{border-right:0}
+.steps b{display:block;font:12px/1 "JetBrains Mono",monospace;color:var(--signal);margin-bottom:6px}
+.steps .now{background:#fff}
+.side{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:12px}
+.rw{border:2px solid var(--ink);background:var(--card);padding:16px}
+.rw.best{outline:4px solid var(--signal);outline-offset:-2px}
+.rw .pr{font-weight:600;font-size:26px;line-height:1}
+.rw .lbl{font:600 11px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--signal);padding:4px 6px;display:inline-block;margin-bottom:8px}
+.rw h3{margin:6px 0}
+.rw ul{margin:6px 0 10px;padding-left:18px;font-size:15px}
+.rw .meta{font:12px/16px "JetBrains Mono",monospace;color:var(--muted)}
+details{border-top:1px solid var(--hair);padding:12px 0}
+summary{cursor:pointer;font-weight:600;font-size:18px}
+.strategy{background:var(--ink);color:var(--paper)}
+.strategy .wrap{padding-block:28px}
+.strategy h2{color:var(--paper)}
+.strategy .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:16px}
+.strategy h3{color:var(--signal);font-size:16px;letter-spacing:.06em;text-transform:uppercase}
+.strategy ul{margin:0;padding-left:18px}
+body.backer .strategy{display:none}
+footer{border-top:2px solid var(--ink);padding-block:20px}
+@media(max-width:900px){.top,.main{grid-template-columns:minmax(0,1fr)}.side{position:static}.strategy .cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps div{border-bottom:1px solid var(--hair)}}
+@media(max-width:600px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:28px}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <img src="../img/lotu-stamp-signal.svg" alt="LOTU">
+  <div class="switch mono"><span>Vista</span><button id="bProd" aria-pressed="true">Con indicaciones</button><button id="bBack" aria-pressed="false">Como mecenas</button></div>
+</div></div>
+
+<section class="strategy" aria-label="Estrategia"><div class="wrap">
+  <h2>Maqueta de la campaña · lo que decide que salga bien</h2>
+  <p class="mono" style="color:#A4A6A9;margin:0 0 20px">Notas para el equipo en castellano; el texto de campaña, en inglés. Todas las imágenes son renders que indican qué foto o vídeo hay que hacer. Kickstarter no admite renders fotorrealistas en la campaña real.</p>
+  <div class="cols">
+    <div><h3>Producto y oferta</h3><ul>
+      <li>Protagonista: escritorio (elevador + caja bajo mesa). Es el público tipo Curated Supply y lo más barato de enviar.</li>
+      <li>Seis niveles con uno marcado como mejor valor. El acabado se elige después, en el gestor de pedidos.</li>
+      <li>El aparador de pared queda fuera hasta tener carril de puerta. El zapatero, solo si el envío de una caja de más de 1 m sale razonable.</li>
+      <li>La mesilla se vende como mesilla: como taburete no tiene margen suficiente.</li>
+    </ul></div>
+    <div><h3>Fábrica</h3><ul>
+      <li>Antes de fijar precios: muestras aprobadas, coste por pieza y tirada mínima de Vitoria, y tornillería confirmada (manguitos de 12 y 18 mm no estándar).</li>
+      <li>Decidir el acabado grafito (pintura en polvo, anodizado…) y si el bruto lleva protección: cambia coste, plazo y aspecto.</li>
+      <li>Cerrar las esquinas de los cajones y validarlas en la muestra.</li>
+      <li>Primera pieza de cada referencia aprobada antes de la tirada completa.</li>
+    </ul></div>
+    <div><h3>Logística y dinero</h3><ul>
+      <li>Solo UE en la primera campaña. IVA con régimen OSS por encima de 10.000 € a otros países.</li>
+      <li>Embalaje probado con la muestra: chapas con film, separadores de cartón, bolsa de tornillería y llave.</li>
+      <li>Precio mínimo = (fabricación + embalaje + envío + margen) / 0,90. Kickstarter y pago se llevan hasta un 10 %.</li>
+      <li>GPSR: responsable en la UE, instrucciones, advertencias y anclaje a pared para lo alto.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<div class="wrap head">
+  <h1>LOTU — Bolted furniture</h1>
+  <p class="sub">Aluminium furniture, laser cut, folded and bolted. Ships flat. Assembles with one key.</p>
+  <p class="mono" style="color:var(--muted);margin-top:10px">Vitoria-Gasteiz, Spain · Design · Product Design</p>
+</div>
+
+<div class="wrap top">
+  <div>
+    <div class="video"><video id="vMain" src="media/ensamblaje_elevador.mp4" poster="../img/hero_elevador.jpg" controls muted playsinline loop preload="metadata"></video></div>
+    <p class="cap">Vídeo principal · aquí, animación de montaje como guía. En la campaña: 90 s de grabación real (guion V1–V7).</p>
+  </div>
+  <aside class="fund" aria-label="Funding">
+    <div><div class="big">€0</div><div class="mono">pledged of €[goal] goal</div></div>
+    <div class="prog"><i></i></div>
+    <div class="g2" style="gap:8px"><div><div class="big" style="font-size:28px">0</div><div class="mono">backers</div></div><div><div class="big" style="font-size:28px">30</div><div class="mono">days to go</div></div></div>
+    <a class="cta" href="#rewards">Back this project</a>
+    <a class="cta ghost" href="#rewards">Notify me on launch</a>
+    <p class="mono" style="margin:0;color:var(--muted)">All or nothing. This project will only be funded if it reaches its goal.</p>
+    <div class="note"><b class="k">Indicación</b>El objetivo es la tirada mínima de fábrica + embalaje + comisiones. Meta del día 1: 30 % del objetivo con la lista propia.</div>
+  </aside>
+</div>
+
+<nav class="tabs" aria-label="Sections"><div class="wrap"><a class="on" href="#campaign">Campaign</a><a href="#rewards">Rewards</a><a href="#faq">FAQ</a><a href="#risks">Risks</a><a href="#shipping">Shipping</a></div></nav>
+
+<div class="wrap main" id="campaign">
+<div class="story">
+
+<section>
+  <h2>Bolted furniture.</h2>
+  <p>LOTU is a family of furniture made from aluminium sheet. Each piece is laser cut, folded and held together by bolts you can see. Take it apart, move it, put it back.</p>
+  <figure><img src="../img/hero_elevador.jpg" alt="Screen riser in graphite on a desk" loading="lazy"><span class="tag prod">Render → foto F1</span></figure>
+  <div class="note"><b class="k">Indicación · F1</b>Elevador + caja bajo mesa en grafito, fondo liso claro, luz lateral de ventana, cámara a la altura de la mesa. Es la imagen de cabecera y la miniatura del vídeo: tiene que leerse a 300 px.</div>
+</section>
+
+<section>
+  <h2>The film</h2>
+  <p>Ninety seconds, no voice. The sound of the sheets and the key.</p>
+  <div class="note"><b class="k">Indicación · guion</b>Un día de rodaje con las muestras. Trípode, 4K 25 fps, exposición y enfoque bloqueados. Sonido real cerca de las manos.</div>
+  <div class="g4">
+    <figure><img src="../img/det_stack.jpg" alt="Flat stack of sheets" loading="lazy"><span class="tag prod">V1 · 0–5 s</span></figure>
+    <figure><img src="../img/det_cut.jpg" alt="A flat sheet" loading="lazy"><span class="tag prod">V2 · 5–20 s</span></figure>
+    <figure><video src="media/ensamblaje_elevador.mp4" muted loop autoplay playsinline preload="metadata"></video><span class="tag prod">V3 · 20–45 s</span></figure>
+    <figure><img src="../img/uso_elevador.jpg" alt="Riser in use" loading="lazy"><span class="tag prod">V5 · 45–60 s</span></figure>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Plano</th><th>Qué</th><th>Rótulo</th></tr></thead>
+    <tbody>
+    <tr><td class="n">V1</td><td>La caja plana cae sobre la mesa</td><td>Bolted furniture.</td></tr>
+    <tr><td class="n">V2</td><td>Manos sacan chapas, tornillería y llave; todo en orden</td><td>Ships flat.</td></tr>
+    <tr><td class="n">V3</td><td>Montaje del elevador en tiempo real (cronometrar)</td><td>One key.</td></tr>
+    <tr><td class="n">V4</td><td>Macro: la llave aprieta un tornillo</td><td>—</td></tr>
+    <tr><td class="n">V5</td><td>Elevador con pantalla y caja bajo mesa en un escritorio real</td><td>—</td></tr>
+    <tr><td class="n">V6</td><td>Láser y plegadora en Vitoria (con permiso de fábrica)</td><td>Made in Vitoria.</td></tr>
+    <tr><td class="n">V7</td><td>Familia en fila, bruto y grafito; logo</td><td>Back it on Kickstarter</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>The idea</h2>
+  <p>Most furniture is glued, welded or screwed into wood. LOTU uses one joint everywhere: a flat-head bolt on one side, a sleeve nut on the other. Two plain heads, nothing else.</p>
+  <div class="g2">
+    <figure><img src="../img/det_raw.jpg" alt="Rounded edge of two raw aluminium sheets" loading="lazy"><span class="tag prod">Render → foto F2</span></figure>
+    <figure><img src="../img/det_graphite.jpg" alt="Graphite fold beside a double side panel" loading="lazy"><span class="tag prod">Render → foto F11</span></figure>
+  </div>
+  <div class="note"><b class="k">Indicación · F2</b>Macro de una esquina atornillada: aquí es donde se revela la unión. Las dos cabezas iguales, a la misma distancia de los dos cantos.</div>
+</section>
+
+<section>
+  <h2>The family</h2>
+  <p>Eleven pieces in this campaign, one system, one key. A wall sideboard follows later.</p>
+  <div class="g3">
+    <figure><img src="../img/p_elevador.jpg" alt="Screen riser" loading="lazy"><span class="tag">Screen riser</span></figure>
+    <figure><img src="../img/p_caja_mesa.jpg" alt="Under-desk box" loading="lazy"><span class="tag">Under-desk box</span></figure>
+    <figure><img src="../img/p_bandeja.jpg" alt="Desk tray" loading="lazy"><span class="tag">Desk tray</span></figure>
+    <figure><img src="../img/p_mesilla.jpg" alt="Side table" loading="lazy"><span class="tag">Side table</span></figure>
+    <figure><img src="../img/p_balda_doble.jpg" alt="Wall shelf" loading="lazy"><span class="tag">Wall shelf</span></figure>
+    <figure><img src="../img/p_kgt.jpg" alt="Wall drawer" loading="lazy"><span class="tag">Wall drawer</span></figure>
+    <figure><img src="../img/p_colgador.jpg" alt="Hook" loading="lazy"><span class="tag">Hook</span></figure>
+    <figure><img src="../img/p_colgador_largo.jpg" alt="Coat rail" loading="lazy"><span class="tag">Coat rail</span></figure>
+    <figure><img src="../img/p_zapatero.jpg" alt="Shoe rack" loading="lazy"><span class="tag">Shoe rack</span></figure>
+  </div>
+  <figure><img src="../img/familia_pictogramas.jpg" alt="Pictograms of the whole family" loading="lazy"><span class="tag prod">Familia completa</span></figure>
+  <div class="note"><b class="k">Indicación · F3–F9</b>Cada pieza sola, mismo fondo, misma luz, misma altura de cámara: la cuadrícula tiene que verse como un catálogo. Faltan renders de módulo, cajón × 3 vertical y aparador de pared; en las fotos, igual que el resto. El aparador de pared se anuncia como «later» hasta tener carril.</div>
+</section>
+
+<section>
+  <h2>Assembly</h2>
+  <p>Lay out the sheets. Bolt the corners. Done in [X] minutes, with one key.</p>
+  <div class="g3">
+    <figure><img src="../img/det_stack.jpg" alt="Flat" loading="lazy"><span class="tag">1 · Flat</span></figure>
+    <figure><video src="media/ensamblaje_elevador.mp4" muted loop autoplay playsinline preload="metadata"></video><span class="tag">2 · Bolt</span></figure>
+    <figure><img src="../img/uso_elevador.jpg" alt="Built" loading="lazy"><span class="tag">3 · Done</span></figure>
+  </div>
+  <div class="note"><b class="k">Indicación · F10</b>Secuencia de tres fotos cenitales con el mismo encuadre. Cronometrar el montaje real del elevador y poner el tiempo; no publicar un tiempo que no se haya medido.</div>
+</section>
+
+<section>
+  <h2>Materials</h2>
+  <div class="g2">
+    <div><p>[3 / 5] mm aluminium sheet. Two finishes: raw and graphite.</p><p>Aluminium does not rust. Every part can be separated and recycled at the end of its life.</p></div>
+    <div class="plate"><div><span>Material</span><span>Aluminium sheet</span></div><div><span>Thickness</span><span>3 mm · 5 mm</span></div><div><span>Finishes</span><span>Raw · Graphite</span></div><div><span>Joint</span><span>M6 bolt + sleeve nut</span></div><div><span>Assembly</span><span>One key</span></div><div><span>Made in</span><span>Vitoria-Gasteiz, Spain</span></div></div>
+  </div>
+  <figure style="margin:20px 0 0;position:relative"><video src="media/giro_mesilla.mp4" muted loop autoplay playsinline preload="metadata" style="display:block;width:100%;height:auto;border:1px solid var(--hair)"></video><span class="tag prod">Giro 360° · guía de encuadre</span></figure>
+  <div class="note"><b class="k">Indicación · giro</b>Clip suelto, fuera de la película: giro de 360° de la mesilla sobre plato giratorio, fondo papel, luz lateral suave, 5 s. Esta animación es solo la guía de encuadre; en Kickstarter va el vídeo real del prototipo.</div>
+  <div class="note"><b class="k">Indicación</b>Confirmar aleación y acabados con fábrica antes de publicar. «Recyclable» solo si la pintura y la goma de los separadores se separan fácilmente; si no, quitar la frase.</div>
+</section>
+
+<section>
+  <h2>Made in Vitoria</h2>
+  <p>Cut, folded and finished at [factory], Vitoria-Gasteiz.</p>
+  <div class="slot">V6 / F12 · láser cortando y plegadora en la fábrica · pedir permiso y no grabar personas sin consentimiento</div>
+</section>
+
+<section id="shipping">
+  <h2>Ships flat</h2>
+  <p>Every piece arrives as a flat pack: sheets, bolts, spacers and one key. We ship within the EU.</p>
+  <figure><img src="../img/b_embalaje.jpg" alt="Flat packaging" loading="lazy"><span class="tag prod">Diseño de embalaje</span></figure>
+  <div class="note"><b class="k">Indicación · logística</b>Pesos del modelo; caja por estimar con la muestra embalada. Los dos casos que marcan el coste: el zapatero (pieza más larga, 1.058 mm) y el aparador de pared (16,5 kg, 19 chapas).</div>
+  <div class="scroll"><table>
+    <thead><tr><th>Piece</th><th>Weight</th><th>Sheets</th><th>Longest part</th></tr></thead>
+    <tbody>
+    <tr><td>Screen riser</td><td class="n">7.3 kg</td><td class="n">6</td><td class="n">708 mm</td></tr>
+    <tr><td>Under-desk box</td><td class="n">3.4 kg</td><td class="n">5</td><td class="n">373 mm</td></tr>
+    <tr><td>Desk tray</td><td class="n">1.4 kg</td><td class="n">5</td><td class="n">373 mm</td></tr>
+    <tr><td>Side table</td><td class="n">12.3 kg</td><td class="n">7</td><td class="n">450 mm</td></tr>
+    <tr><td>Wall shelf</td><td class="n">3.1 kg</td><td class="n">2</td><td class="n">600 mm</td></tr>
+    <tr><td>Wall drawer</td><td class="n">3.8 kg</td><td class="n">8</td><td class="n">470 mm</td></tr>
+    <tr><td>Drawer × 3</td><td class="n">11.4 kg</td><td class="n">24</td><td class="n">470 mm</td></tr>
+    <tr><td>Module</td><td class="n">5.2 kg</td><td class="n">6</td><td class="n">373 mm</td></tr>
+    <tr><td>Hook</td><td class="n">0.2 kg</td><td class="n">2</td><td class="n">127 mm</td></tr>
+    <tr><td>Coat rail</td><td class="n">2.6 kg</td><td class="n">9</td><td class="n">900 mm</td></tr>
+    <tr><td>Shoe rack</td><td class="n">13.9 kg</td><td class="n">7</td><td class="n">1,058 mm</td></tr>
+    </tbody></table></div>
+</section>
+
+<section>
+  <h2>Timeline</h2>
+  <div class="steps">
+    <div class="now"><b>01</b>Samples in Vitoria</div><div><b>02</b>Photo and film day</div><div><b>03</b>Waitlist, 2–3 months</div><div><b>04</b>Campaign, 30 days</div><div><b>05</b>Production run</div><div><b>06</b>Quality check, packing</div><div><b>07</b>Shipping, EU</div>
+  </div>
+  <p style="margin-top:14px">Estimated delivery: [month].</p>
+  <div class="note"><b class="k">Indicación</b>Ninguna fecha hasta tener plazo de fábrica por escrito. Fecha de entrega = plazo de fábrica + acabado + embalaje + un margen; mejor llegar antes que prometer de más.</div>
+</section>
+
+<section id="risks">
+  <h2>Risks and challenges</h2>
+  <p>LOTU is made at an established metal workshop in Vitoria-Gasteiz. The pieces are prototyped and the process is the one the factory uses every day: laser cutting, press braking and finishing. That reduces risk. It does not remove it.</p>
+  <p>What could slow us down: finish consistency on the first run (we approve samples first), hardware supply (we hold stock before shipping), and carriers (flat packs travel well, but we ship within the EU only). If anything changes, you'll hear it from us first, in an update, with a new date.</p>
+  <div class="note"><b class="k">Indicación</b>Este texto está escrito para el día del lanzamiento y hoy todavía no es cierto: las muestras no están hechas ni aprobadas, y no hay stock de tornillería. Publicarlo solo cuando cada frase se cumpla; Kickstarter exige prototipo real y revisa esta sección.</div>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <details><summary>Where do you ship?</summary><p>European Union only in this campaign.</p></details>
+  <details><summary>Is VAT included?</summary><p>[Pendiente de asesor: cómo se muestra el IVA por país.]</p></details>
+  <details><summary>When do I choose raw or graphite?</summary><p>After the campaign, in the pledge survey.</p></details>
+  <details><summary>Can I take it apart again?</summary><p>Yes. Every joint is a bolt. Keep the key.</p></details>
+  <details><summary>Does it need fixing to the wall?</summary><p>Wall pieces come with screws and plugs for brick or concrete. [Indicar otros tipos de pared.]</p></details>
+  <details><summary>Returns</summary><p>[Pendiente de asesor: derecho de desistimiento de 14 días.]</p></details>
+</section>
+</div>
+
+<aside class="side" id="rewards" aria-label="Rewards">
+  <h2 style="font-size:26px">Rewards</h2>
+  <div class="note"><b class="k">Indicación</b>Precios en blanco hasta tener costes. VIP solo para la lista propia, con unidades limitadas y un precio que luego suba de verdad.</div>
+  <div class="rw"><span class="lbl">VIP · list only</span><div class="pr">€—</div><h3>One piece</h3><ul><li>Any piece of the family</li><li>Raw or graphite</li></ul><div class="meta">Limited · [N] left · ships [month]</div></div>
+  <div class="rw"><div class="pr">€—</div><h3>Early bird</h3><ul><li>Any piece of the family</li></ul><div class="meta">Limited · ships [month]</div></div>
+  <div class="rw best"><span class="lbl">Best value</span><div class="pr">€—</div><h3>Desk set</h3><ul><li>Screen riser</li><li>Under-desk box</li></ul><div class="meta">2 boxes · 10.7 kg · ships [month]</div></div>
+  <div class="rw"><div class="pr">€—</div><h3>Home set</h3><ul><li>Side table</li><li>Desk tray</li><li>Wall shelf</li></ul><div class="meta">16.8 kg · ships [month]</div></div>
+  <div class="rw"><div class="pr">€—</div><h3>Storage set</h3><ul><li>Module</li><li>Drawer × 3</li></ul><div class="meta">16.6 kg · ships [month]</div></div>
+  <div class="rw"><div class="pr">€—</div><h3>Full family</h3><ul><li>One of each piece in the campaign</li></ul><div class="meta">Several boxes · ships [month]</div></div>
+  <div class="note"><b class="k">Indicación</b>El zapatero va como pieza suelta si su envío cabe en el precio. El aparador de pared, como meta posterior cuando haya carril.</div>
+</aside>
+</div>
+
+<footer><div class="wrap mono">Maqueta de trabajo, no es una campaña publicada · imágenes de producto: renders · <a href="../" style="color:inherit">volver a LOTU</a></div></footer>
+<script>
+{
+const b=document.body, p=document.getElementById('bProd'), k=document.getElementById('bBack');
+const set=m=>{b.classList.toggle('backer',m);p.setAttribute('aria-pressed',String(!m));k.setAttribute('aria-pressed',String(m));try{localStorage.setItem('lotuKsView',m?'b':'p')}catch(e){}};
+p.onclick=()=>set(false);k.onclick=()=>set(true);
+try{if(localStorage.getItem('lotuKsView')==='b')set(true)}catch(e){}
+}
+</script>
+</body>
+</html>

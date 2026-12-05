@@ -87,13 +87,47 @@ summary{cursor:pointer;font-weight:600;font-size:18px}
 .strategy .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:16px}
 .strategy h3{color:var(--signal);font-size:16px;letter-spacing:.06em;text-transform:uppercase}
 .strategy ul{margin:0;padding-left:18px}
-body.backer .strategy{display:none}
+body.backer .strategy,body.backer .prodonly{display:none}
 footer{border-top:2px solid var(--ink);padding-block:20px}
 @media(max-width:900px){.top,.main{grid-template-columns:minmax(0,1fr)}.side{position:static}.strategy .cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps div{border-bottom:1px solid var(--hair)}}
 @media(max-width:600px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:28px}table{font-size:13px}th,td{padding:6px 4px}}
+
+/* formato de página de campaña de micromecenazgo: blanco, título centrado, vídeo + cifras, pestañas, historia + recompensas */
+:root{--paper:#FFFFFF;--card:#FFFFFF;--hair:#DCDEDD;--muted:#656969;--slot:#EFEFEC}
+body{font:16px/1.6 "Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+.bar{border-bottom:1px solid var(--hair)}
+.head{text-align:center;padding-block:36px 24px}
+h1{font-weight:500;font-size:clamp(28px,3.4vw,40px);letter-spacing:-.01em;margin-bottom:8px}
+.sub{margin-inline:auto;color:var(--muted);font-size:18px}
+.video{border:0}.video video{background:#F2F1EE}
+.fund{border:0;border-top:8px solid var(--hair);padding:18px 0 0;position:relative}
+.fund .prog{display:none}
+.fund .big{font-weight:500;font-size:32px}
+.fund>div:first-child .big{color:var(--signal)}
+.fund .mono,.rw .meta,.cap{font-family:inherit;font-size:14px;line-height:20px}
+.cta{background:var(--ink);color:#fff;border:0;border-radius:2px;letter-spacing:.02em;text-transform:none;font:500 16px/1 inherit;font-family:inherit;padding:16px}
+.cta.ghost{background:#fff;color:var(--ink);border:1px solid var(--hair)}
+.meta-row{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:14px;padding-top:12px}
+.tabs{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);position:sticky;top:55px;background:#fff;z-index:4}
+.tabs .wrap{font:500 15px/1 inherit;font-family:inherit;letter-spacing:0;text-transform:none;gap:28px;padding-block:16px}
+.tabs a{color:var(--muted)}.tabs a.on{color:var(--ink);border-bottom:3px solid var(--ink);padding-bottom:14px;margin-bottom:-16px}
+.tabs sup{font-size:11px;margin-left:3px}
+h2{font-weight:600;font-size:28px;letter-spacing:-.01em}
+.story p{font-size:17px}
+figure{background:var(--slot)}
+.rw{border:1px solid var(--hair);padding:20px}
+.rw.best{outline:2px solid var(--ink);outline-offset:-1px}
+.rw .pr{font-weight:500;font-size:17px}
+.rw h3{font-size:20px;font-weight:600}
+.rw .lbl{background:var(--ink);color:#fff;font-family:inherit;border-radius:2px}
+.rw .meta b{display:block;color:var(--ink);font-weight:500;text-transform:uppercase;font-size:11px;letter-spacing:.06em;margin-top:8px}
+.rw .go{display:block;margin-top:14px;text-align:center;background:var(--ink);color:#fff;padding:12px;border-radius:2px;font-weight:500;text-decoration:none;font-size:15px}
+.side h2{font-size:20px}
+.mock{background:#FFF3C4;color:var(--ink);text-align:center;font-size:13px;padding:6px 12px}
 </style>
 </head>
 <body>
+<div class="mock">Maqueta de trabajo de LOTU · no es una campaña real ni una página de Kickstarter · los botones no hacen nada</div>
 <div class="bar"><div class="wrap">
   <img src="../img/lotu-stamp-signal.svg" alt="LOTU">
   <div class="switch mono"><span>Vista</span><button id="bProd" aria-pressed="true">Con indicaciones</button><button id="bBack" aria-pressed="false">Como mecenas</button></div>
@@ -122,17 +156,40 @@ footer{border-top:2px solid var(--ink);padding-block:20px}
       <li>GPSR: responsable en la UE, instrucciones, advertencias y anclaje a pared para lo alto.</li>
     </ul></div>
   </div>
+  <div class="cols" style="margin-top:28px;border-top:1px solid #45474B;padding-top:24px">
+    <div><h3>Qué hacen las campañas de mueble que salen</h3><ul>
+      <li>Venden una idea y una pieza protagonista. SEIT (un banco) y fuzl pidieron unos 6.700 € y 8.455 £ y cerraron con 47 y 41 mecenas. La 340 End Table pidió 10.000 $ y pasó de 446.000 $ con 886 mecenas: una sola mesa.</li>
+      <li>Objetivo bajo, el de la tirada mínima, para financiarse el primer día.</li>
+      <li>Precio de mecenas contra un precio de tienda visible (340: 569 $ frente a 699 $, un 19 % menos).</li>
+      <li>El envío se cobra después, por país, en el gestor de pedidos.</li>
+      <li>Lista propia 60–90 días antes. Señal mínima: unos 1.000 suscriptores.</li>
+    </ul></div>
+    <div><h3>Precios · orientación con Util</h3><ul>
+      <li>Util (aluminio cortado y plegado, lacado, Lisboa), precios de tienda con IVA: balda 60 cm 125 €, mesita 45 cm 395 €, mueble de pared 90 cm con puertas 855 €.</li>
+      <li>LOTU es marca nueva: tienda igual o algo por debajo de Util; mecenas un 20–25 % por debajo de tienda.</li>
+      <li>Hipótesis de trabajo, no precio: balda 85–95 €, mesilla 265–295 €. El resto no tiene equivalente en Util y sale del coste.</li>
+      <li>Nada es firme hasta tener coste por pieza de fábrica.</li>
+      <li>Ocho de las doce piezas tienen equivalente directo en Util y los cajones comparten el nombre KGT: cambiar nombres, comprobar diseños registrados y apoyar la campaña en la unión vista.</li>
+    </ul></div>
+    <div><h3>Titular y objetivo</h3><ul>
+      <li>Marca LOTU, titular Joxemari como autónomo: responde con su patrimonio, declara el IVA de cada aportación y necesita alta, seguro de responsabilidad civil y asesor antes de cobrar.</li>
+      <li>Recomendación: primera campaña con 5–6 piezas, no 11. Menos referencias, menos tiradas mínimas, menos fotos y menos riesgo.</li>
+      <li>Objetivo orientativo 6.000–8.000 € (40–50 mecenas), a confirmar con el coste de la tirada mínima.</li>
+      <li>De 8.000 € quedan unos 5.800 € para fabricar, embalar y enviar, después de IVA y comisiones.</li>
+    </ul></div>
+  </div>
 </div></section>
 
 <div class="wrap head">
   <h1>LOTU — Bolted furniture</h1>
   <p class="sub">Aluminium furniture, laser cut, folded and bolted. Ships flat. Assembles with one key.</p>
-  <p class="mono" style="color:var(--muted);margin-top:10px">Vitoria-Gasteiz, Spain · Design · Product Design</p>
+  
 </div>
 
 <div class="wrap top">
   <div>
     <div class="video"><video id="vMain" src="media/ensamblaje_elevador.mp4" poster="../img/hero_elevador.jpg" controls muted playsinline loop preload="metadata"></video></div>
+    <div class="meta-row"><span>◇ Product Design</span><span>◎ Vitoria-Gasteiz, Spain</span><span>By LOTU · first project</span></div>
     <p class="cap">Vídeo principal · aquí, animación de montaje como guía. En la campaña: 90 s de grabación real (guion V1–V7).</p>
   </div>
   <aside class="fund" aria-label="Funding">
@@ -140,13 +197,13 @@ footer{border-top:2px solid var(--ink);padding-block:20px}
     <div class="prog"><i></i></div>
     <div class="g2" style="gap:8px"><div><div class="big" style="font-size:28px">0</div><div class="mono">backers</div></div><div><div class="big" style="font-size:28px">30</div><div class="mono">days to go</div></div></div>
     <a class="cta" href="#rewards">Back this project</a>
-    <a class="cta ghost" href="#rewards">Notify me on launch</a>
+    <a class="cta ghost" href="#rewards">Remind me</a>
     <p class="mono" style="margin:0;color:var(--muted)">All or nothing. This project will only be funded if it reaches its goal.</p>
     <div class="note"><b class="k">Indicación</b>El objetivo es la tirada mínima de fábrica + embalaje + comisiones. Meta del día 1: 30 % del objetivo con la lista propia.</div>
   </aside>
 </div>
 
-<nav class="tabs" aria-label="Sections"><div class="wrap"><a class="on" href="#campaign">Campaign</a><a href="#rewards">Rewards</a><a href="#faq">FAQ</a><a href="#risks">Risks</a><a href="#shipping">Shipping</a></div></nav>
+<nav class="tabs" aria-label="Sections"><div class="wrap"><a class="on" href="#campaign">Campaign</a><a href="#joint">The joint</a><a href="#rewards">Rewards</a><a href="#faq">FAQ</a><a href="#risks">Risks</a><a>Updates<sup>0</sup></a><a>Comments<sup>0</sup></a></div></nav>
 
 <div class="wrap main" id="campaign">
 <div class="story">
@@ -158,7 +215,33 @@ footer{border-top:2px solid var(--ink);padding-block:20px}
   <div class="note"><b class="k">Indicación · F1</b>Elevador + caja bajo mesa en grafito, fondo liso claro, luz lateral de ventana, cámara a la altura de la mesa. Es la imagen de cabecera y la miniatura del vídeo: tiene que leerse a 300 px.</div>
 </section>
 
-<section>
+<section id="joint">
+  <h2>One joint.</h2>
+  <p>Most furniture is glued, welded or screwed into wood. LOTU uses one joint everywhere. Two sheets, a spacer between them. A sleeve nut goes in from one side, a bolt from the other, and they meet inside.</p>
+  <figure><video src="media/union.mp4" poster="../img/union_3.jpg" muted loop autoplay playsinline preload="metadata"></video><span class="tag prod">Animación · guía para V4</span></figure>
+  <div class="g3">
+    <figure><img src="../img/union_1.jpg" alt="Bolt, sheet, spacer, sheet and sleeve nut, apart, cut in half" loading="lazy"><span class="tag">1 · Five parts</span></figure>
+    <figure><img src="../img/union_2.jpg" alt="The two sheets closed on the spacer" loading="lazy"><span class="tag">2 · Sheets on the spacer</span></figure>
+    <figure><img src="../img/union_3.jpg" alt="The bolt threaded into the sleeve nut, cut in half" loading="lazy"><span class="tag">3 · Bolt meets nut</span></figure>
+  </div>
+  <div class="g2">
+    <div>
+      <p><b>Same head on both sides.</b> No front, no back, nothing sticking out.</p>
+      <p><b>A 6 mm gap.</b> The spacer keeps the sheets apart. That gap is the line you see on every piece.</p>
+      <p><b>One key.</b> Every bolt in the family takes the same key. Undo it and the piece is flat again.</p>
+    </div>
+    <div class="plate"><div><span>Bolt</span><span>M6 × 10, flat head Ø15</span></div><div><span>Nut</span><span>M6 sleeve nut, flat head Ø15</span></div><div><span>Spacer</span><span>Ø24 × 6 mm</span></div><div><span>Hole</span><span>Ø10 mm</span></div><div><span>Stack</span><span>3 + 6 + 3 mm</span></div><div><span>Steel</span><span>Stainless A2</span></div></div>
+  </div>
+  <figure><img src="../img/union_hero.jpg" alt="Bolt head flush on an aluminium sheet, with the gap to the second sheet" loading="lazy"><span class="tag prod">Render → foto F2</span></figure>
+  <div class="g2">
+    <figure><img src="../img/det_raw.jpg" alt="Rounded edge of two raw aluminium sheets" loading="lazy"><span class="tag prod">Render → foto F2b</span></figure>
+    <figure><img src="../img/det_graphite.jpg" alt="Graphite fold beside a double side panel" loading="lazy"><span class="tag prod">Render → foto F11</span></figure>
+  </div>
+  <div class="note"><b class="k">Indicación · F2 y V4</b>Esta es la sección que diferencia a LOTU: va arriba, justo después de la cabecera. Foto F2: macro de una esquina real, las dos cabezas iguales y la línea de 6 mm. Plano V4: la llave aprieta un tornillo, sin cortes. La sección cortada por la mitad solo se puede enseñar como dibujo o con una pieza real serrada: en Kickstarter tiene que verse que es una ilustración, no una foto.</div>
+  <div class="note"><b class="k">Indicación · antes de publicar</b>Los datos de la placa son los del modelo en chapa de 3 mm. En 5 mm cambian el grosor (5 + 6 + 5) y el largo del manguito. Los manguitos de 12 y 18 mm no los he encontrado de catálogo: si acaban siendo pieza a medida, afecta a coste y plazo. Confirmar con la muestra que el separador es de goma Ø24 × 6 y que la llave es la misma en toda la familia.</div>
+</section>
+
+<section class="prodonly">
   <h2>The film</h2>
   <p>Ninety seconds, no voice. The sound of the sheets and the key.</p>
   <div class="note"><b class="k">Indicación · guion</b>Un día de rodaje con las muestras. Trípode, 4K 25 fps, exposición y enfoque bloqueados. Sonido real cerca de las manos.</div>
@@ -174,21 +257,11 @@ footer{border-top:2px solid var(--ink);padding-block:20px}
     <tr><td class="n">V1</td><td>La caja plana cae sobre la mesa</td><td>Bolted furniture.</td></tr>
     <tr><td class="n">V2</td><td>Manos sacan chapas, tornillería y llave; todo en orden</td><td>Ships flat.</td></tr>
     <tr><td class="n">V3</td><td>Montaje del elevador en tiempo real (cronometrar)</td><td>One key.</td></tr>
-    <tr><td class="n">V4</td><td>Macro: la llave aprieta un tornillo</td><td>—</td></tr>
+    <tr><td class="n">V4</td><td>Macro: la llave aprieta un tornillo; las dos cabezas iguales</td><td>One joint.</td></tr>
     <tr><td class="n">V5</td><td>Elevador con pantalla y caja bajo mesa en un escritorio real</td><td>—</td></tr>
     <tr><td class="n">V6</td><td>Láser y plegadora en Vitoria (con permiso de fábrica)</td><td>Made in Vitoria.</td></tr>
     <tr><td class="n">V7</td><td>Familia en fila, bruto y grafito; logo</td><td>Back it on Kickstarter</td></tr>
     </tbody></table></div>
-</section>
-
-<section>
-  <h2>The idea</h2>
-  <p>Most furniture is glued, welded or screwed into wood. LOTU uses one joint everywhere: a flat-head bolt on one side, a sleeve nut on the other. Two plain heads, nothing else.</p>
-  <div class="g2">
-    <figure><img src="../img/det_raw.jpg" alt="Rounded edge of two raw aluminium sheets" loading="lazy"><span class="tag prod">Render → foto F2</span></figure>
-    <figure><img src="../img/det_graphite.jpg" alt="Graphite fold beside a double side panel" loading="lazy"><span class="tag prod">Render → foto F11</span></figure>
-  </div>
-  <div class="note"><b class="k">Indicación · F2</b>Macro de una esquina atornillada: aquí es donde se revela la unión. Las dos cabezas iguales, a la misma distancia de los dos cantos.</div>
 </section>
 
 <section>
@@ -257,6 +330,7 @@ footer{border-top:2px solid var(--ink);padding-block:20px}
     <tr><td>Coat rail</td><td class="n">2.6 kg</td><td class="n">9</td><td class="n">900 mm</td></tr>
     <tr><td>Shoe rack</td><td class="n">13.9 kg</td><td class="n">7</td><td class="n">1,058 mm</td></tr>
     </tbody></table></div>
+<div class="note"><b class="k">Indicación · precios de referencia (Util, tienda, con IVA)</b><div class="scroll"><table><thead><tr><th>Pieza</th><th>Equivalente en Util</th><th>Precio</th></tr></thead><tbody><tr><td>Wall shelf</td><td>Plié Single Shelf 60 cm</td><td class="n">125 €</td></tr><tr><td>Wall drawer</td><td>KGT Wall Mounted Drawer 1</td><td class="n">330 €</td></tr><tr><td>Drawer × 3</td><td>KGT Wall Mounted Drawers 3 Vertical</td><td class="n">705 €</td></tr><tr><td>Module</td><td>KGT Stackable Storage Box</td><td class="n">145 €</td></tr><tr><td>Side table</td><td>Plié Bedside Table 45 cm</td><td class="n">395 €</td></tr><tr><td>Shoe rack</td><td>UTIL × JAK Shoe Rack</td><td class="n">335 €</td></tr><tr><td>Coat rail</td><td>Hal Coat Rack</td><td class="n">desde 240 €</td></tr><tr><td>Wall sideboard (later)</td><td>Plié Wall Unit 2 Doors 90 cm</td><td class="n">855 €</td></tr><tr><td>Screen riser</td><td>Sin equivalente</td><td class="n">—</td></tr><tr><td>Under-desk box</td><td>Sin equivalente</td><td class="n">—</td></tr><tr><td>Desk tray</td><td>Sin equivalente</td><td class="n">—</td></tr><tr><td>Hook</td><td>Sin equivalente</td><td class="n">—</td></tr></tbody></table></div>Precio de mecenas orientativo: un 20–25 % por debajo del precio de tienda que se fije para LOTU, nunca por debajo del coste. Cuatro piezas no tienen equivalente y su precio sale solo del coste de fábrica.</div>
 </section>
 
 <section>
@@ -287,14 +361,14 @@ footer{border-top:2px solid var(--ink);padding-block:20px}
 </div>
 
 <aside class="side" id="rewards" aria-label="Rewards">
-  <h2 style="font-size:26px">Rewards</h2>
+  <h2>Support</h2>
   <div class="note"><b class="k">Indicación</b>Precios en blanco hasta tener costes. VIP solo para la lista propia, con unidades limitadas y un precio que luego suba de verdad.</div>
-  <div class="rw"><span class="lbl">VIP · list only</span><div class="pr">€—</div><h3>One piece</h3><ul><li>Any piece of the family</li><li>Raw or graphite</li></ul><div class="meta">Limited · [N] left · ships [month]</div></div>
-  <div class="rw"><div class="pr">€—</div><h3>Early bird</h3><ul><li>Any piece of the family</li></ul><div class="meta">Limited · ships [month]</div></div>
-  <div class="rw best"><span class="lbl">Best value</span><div class="pr">€—</div><h3>Desk set</h3><ul><li>Screen riser</li><li>Under-desk box</li></ul><div class="meta">2 boxes · 10.7 kg · ships [month]</div></div>
-  <div class="rw"><div class="pr">€—</div><h3>Home set</h3><ul><li>Side table</li><li>Desk tray</li><li>Wall shelf</li></ul><div class="meta">16.8 kg · ships [month]</div></div>
-  <div class="rw"><div class="pr">€—</div><h3>Storage set</h3><ul><li>Module</li><li>Drawer × 3</li></ul><div class="meta">16.6 kg · ships [month]</div></div>
-  <div class="rw"><div class="pr">€—</div><h3>Full family</h3><ul><li>One of each piece in the campaign</li></ul><div class="meta">Several boxes · ships [month]</div></div>
+  <div class="rw"><span class="lbl">VIP · list only</span><div class="pr">Pledge €— or more</div><h3>One piece</h3><ul><li>Any piece of the family</li><li>Raw or graphite</li></ul><div class="meta">Limited · [N] left <b>Estimated delivery</b>[month]<b>Ships to</b>European Union</div><a class="go" href="#rewards">Pledge €—</a></div>
+  <div class="rw"><div class="pr">Pledge €— or more</div><h3>Early bird</h3><ul><li>Any piece of the family</li></ul><div class="meta">Limited <b>Estimated delivery</b>[month]<b>Ships to</b>European Union</div><a class="go" href="#rewards">Pledge €—</a></div>
+  <div class="rw best"><span class="lbl">Best value</span><div class="pr">Pledge €— or more</div><h3>Desk set</h3><ul><li>Screen riser</li><li>Under-desk box</li></ul><div class="meta">2 boxes · 10.7 kg <b>Estimated delivery</b>[month]<b>Ships to</b>European Union</div><a class="go" href="#rewards">Pledge €—</a></div>
+  <div class="rw"><div class="pr">Pledge €— or more</div><h3>Home set</h3><ul><li>Side table</li><li>Desk tray</li><li>Wall shelf</li></ul><div class="note" style="margin:0 0 10px;padding:8px 10px;font-size:14px">Referencia Util: mesita 395 € + balda 125 € en tienda.</div><div class="meta">16.8 kg <b>Estimated delivery</b>[month]<b>Ships to</b>European Union</div><a class="go" href="#rewards">Pledge €—</a></div>
+  <div class="rw"><div class="pr">Pledge €— or more</div><h3>Storage set</h3><ul><li>Module</li><li>Drawer × 3</li></ul><div class="meta">16.6 kg <b>Estimated delivery</b>[month]<b>Ships to</b>European Union</div><a class="go" href="#rewards">Pledge €—</a></div>
+  <div class="rw"><div class="pr">Pledge €— or more</div><h3>Full family</h3><ul><li>One of each piece in the campaign</li></ul><div class="meta">Several boxes <b>Estimated delivery</b>[month]<b>Ships to</b>European Union</div><a class="go" href="#rewards">Pledge €—</a></div>
   <div class="note"><b class="k">Indicación</b>El zapatero va como pieza suelta si su envío cabe en el precio. El aparador de pared, como meta posterior cuando haya carril.</div>
 </aside>
 </div>

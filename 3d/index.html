@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOTU · Explosión 3D</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{--paper:#F2F1EE;--ink:#1B1C1E;--muted:#5E6064;--signal:#F44611;--hair:#C9C8C3;color-scheme:light}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;background:var(--paper);color:var(--ink);height:100%}
+body{font:16px/1.45 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;display:flex;flex-direction:column}
+.mono{font:13px/18px "JetBrains Mono",monospace}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));border-bottom:2px solid var(--ink)}
+header a{color:var(--ink);font:600 13px/1 inherit;letter-spacing:.08em;text-transform:uppercase}
+h1{font-weight:600;font-size:24px;line-height:1;margin:0}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--hair)}
+nav button{font:13px/18px "JetBrains Mono",monospace;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:5px 9px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+main{flex:1;display:grid;grid-template-columns:1fr 280px;min-height:0}
+#stage{position:relative;min-height:420px;background:#fff}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#msg{position:absolute;inset:auto 0 12px 0;text-align:center;color:var(--muted)}
+aside{border-left:2px solid var(--ink);padding:16px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+aside h2{font-weight:600;font-size:26px;line-height:1.05;margin:0}
+label.r{display:flex;flex-direction:column;gap:6px}
+input[type=range]{width:100%;accent-color:var(--signal)}
+.chk{display:flex;gap:8px;align-items:center}
+.sel{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:8px 0;min-height:58px}
+.sel b{display:block;font:600 15px/1.2 inherit}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--hair);cursor:pointer}
+li:hover,li.on{color:var(--signal)}
+.hint{color:var(--muted)}
+body.embed header,body.embed nav{display:none}
+@media (max-width:760px){main{grid-template-columns:1fr}aside{border-left:0;border-top:2px solid var(--ink)}#stage{min-height:60vh}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><h1>Explosión 3D</h1><a href="../fichas/">← Fichas técnicas</a></header>
+<nav id="nav" aria-label="Piezas"></nav>
+<main>
+<div id="stage"><div id="msg" class="mono">Cargando…</div></div>
+<aside>
+<div><h2 id="pname"></h2><div id="pes" class="mono hint"></div></div>
+<label class="r mono">Separación<input id="ex" type="range" min="0" max="1" step="0.01" value="0.55"></label>
+<label class="chk mono"><input id="hw" type="checkbox" checked> Tornillería</label>
+<label class="chk mono"><input id="spin" type="checkbox"> Girar solo</label>
+<div class="sel mono" id="sel"><span class="hint">Toca una pieza para ver qué es.</span></div>
+<div><div class="mono hint" style="margin-bottom:6px">Chapas</div><ul id="parts" class="mono"></ul></div>
+<p class="mono hint">Modelo de trabajo, no definitivo. Arrastra para girar, rueda o pellizco para acercar.</p>
+</aside>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const P = [
+ ["elevador","Riser 700","Elevador de pantalla",5],["caja_mesa","Box 350","Caja bajo mesa",3],["bandeja","Tray 350","Bandeja",3],
+ ["mesilla","Table 450","Mesilla",5],["mesa_cafe","Low Table 1050","Mesa de café",3],["balda_doble","Shelf 600","Balda de dos chapas",5],
+ ["modulo","Cube 350","Módulo",3],["drawer","Drawer 350","Cajón de pared",3],["drawer3","Drawer 350 × 3","Cajón × 3 vertical",3],
+ ["colgador","Hook 60","Colgador",5],["colgador_largo","Rail 900","Colgador largo",5],["zapatero","Rack 1050","Zapatero",5],
+ ["aparador_pared","Cabinet 1026","Aparador de pared",3]];
+const HW = {tornillo:"Tornillo M6 cabeza plana",tuerca_de_manguito:"Tuerca de manguito",separador:"Separador de goma Ø24 × 6",deslizador:"Tira deslizante POM",tope:"Tope",carril:"Carril de puerta corredera",arandela:"Arandela"};
+const fix = s => { try { return decodeURIComponent(escape(s)); } catch (e) { return s; } };
+if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+
+const stage = document.getElementById('stage'), msg = document.getElementById('msg');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);
+const cam = new THREE.PerspectiveCamera(30, 1, 0.001, 100);
+const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8b6b0, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-2, 3, 2); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(2, 1, -2); scene.add(fill);
+const MAT = { panel: new THREE.MeshStandardMaterial({ color: 0xc9cbcd, metalness: 0.35, roughness: 0.45 }),
+  bandeja: new THREE.MeshStandardMaterial({ color: 0xb4b7ba, metalness: 0.35, roughness: 0.45 }),
+  hw: new THREE.MeshStandardMaterial({ color: 0x2a2b2e, metalness: 0.2, roughness: 0.6 }),
+  on: new THREE.MeshStandardMaterial({ color: 0xF44611, metalness: 0.1, roughness: 0.5 }) };
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x1b1c1e, transparent: true, opacity: 0.55 });
+
+let root = null, groups = [], selected = null, cur = null;
+const loader = new GLTFLoader(), cache = {};
+
+function resize() { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+
+function nav() {
+  const n = document.getElementById('nav');
+  P.forEach(([id, en]) => { const b = document.createElement('button'); b.textContent = en; b.dataset.id = id; b.onclick = () => { location.hash = id; }; n.append(b); });
+}
+
+function load(id) {
+  const p = P.find(x => x[0] === id) || P[3];
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === p[0]));
+  document.getElementById('pname').textContent = p[1];
+  document.getElementById('pes').textContent = `${p[2]} · chapa de ${p[3]} mm`;
+  msg.hidden = false; msg.textContent = 'Cargando…';
+  const go = g => build(g, p);
+  if (cache[p[0]]) return go(cache[p[0]]);
+  loader.load(`glb/${p[0]}.glb`, g => { cache[p[0]] = g; go(g); }, undefined, () => { msg.textContent = 'No se pudo cargar el modelo.'; });
+}
+
+function build(g, p) {
+  cur = p;
+  if (root) scene.remove(root);
+  root = g.scene; scene.add(root); groups = []; selected = null;
+  const json = g.parser.json;
+  root.traverse(o => {
+    const a = g.parser.associations.get(o); const raw = a && a.nodes !== undefined ? json.nodes[a.nodes].name || '' : '';
+    if (!raw.includes('__')) return;
+    const [kind, rest] = raw.split('__'); const name = fix(rest.replace(/_\d+$/, '')).replace(' (opcional)', '');
+    const hw = kind === 'hw';
+    o.userData = { kind, name: hw ? (HW[name] || name) : name, hw };
+    o.traverse(m => { if (m.isMesh) { m.material = hw ? MAT.hw : (MAT[kind] || MAT.panel); m.userData.g = o;
+      if (!hw && !m.userData.edges) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), edgeMat); m.add(e); m.userData.edges = e; } } });
+    groups.push(o);
+  });
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root), ctr = box.getCenter(new THREE.Vector3()), ext = box.getSize(new THREE.Vector3());
+  const big = Math.max(ext.x, ext.y, ext.z);
+  groups.forEach(o => {
+    if (!o.userData.home) o.userData.home = o.getWorldPosition(new THREE.Vector3());
+    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()), v = c.sub(ctr);
+    const e = [ext.x, ext.y, ext.z], vv = [v.x, v.y, v.z];
+    const ax = [0, 1, 2].reduce((b, i) => Math.abs(vv[i]) / Math.max(e[i], 1e-6) > Math.abs(vv[b]) / Math.max(e[b], 1e-6) ? i : b, 0);
+    const rel = vv[ax] / Math.max(e[ax] / 2, 1e-6);
+    const d = new THREE.Vector3(); d.setComponent(ax, rel * 0.42 * big + (o.userData.hw && Math.abs(rel) > 0.2 ? Math.sign(rel) * 0.14 * big : 0));
+    o.userData.dir = d;
+  });
+  const list = document.getElementById('parts'); list.innerHTML = '';
+  const cnt = {}; groups.filter(o => !o.userData.hw).forEach(o => { cnt[o.userData.name] = (cnt[o.userData.name] || 0) + 1; });
+  Object.entries(cnt).forEach(([n, c]) => { const li = document.createElement('li'); li.innerHTML = `<span></span><span>${c}</span>`; li.firstChild.textContent = n; li.onclick = () => pick(groups.find(o => o.userData.name === n)); list.append(li); });
+  applyEx(); applyHw();
+  const dist = big * 2.6 * 1.6;
+  ctl.target.copy(ctr); cam.position.copy(ctr).add(new THREE.Vector3(-1, 0.75, 1.15).normalize().multiplyScalar(dist));
+  cam.near = big / 100; cam.far = big * 40; cam.updateProjectionMatrix(); ctl.update();
+  document.getElementById('sel').innerHTML = '<span class="hint">Toca una pieza para ver qué es.</span>';
+  msg.hidden = true;
+}
+
+function applyEx() {
+  const f = +document.getElementById('ex').value;
+  groups.forEach(o => { const w = o.userData.home.clone().addScaledVector(o.userData.dir, f); o.position.copy(o.parent.worldToLocal(w)); });
+}
+function applyHw() { const on = document.getElementById('hw').checked; groups.forEach(o => { if (o.userData.hw) o.visible = on; }); }
+function pick(o) {
+  if (selected) selected.traverse(m => { if (m.isMesh) m.material = selected.userData.hw ? MAT.hw : (MAT[selected.userData.kind] || MAT.panel); });
+  selected = o || null;
+  document.querySelectorAll('#parts li').forEach(li => li.classList.toggle('on', !!o && li.firstChild.textContent === o.userData.name));
+  const s = document.getElementById('sel');
+  if (!o) { s.innerHTML = '<span class="hint">Toca una pieza para ver qué es.</span>'; return; }
+  o.traverse(m => { if (m.isMesh) m.material = MAT.on; });
+  const n = groups.filter(g => g.userData.name === o.userData.name).length;
+  s.innerHTML = '<b></b><span></span>'; s.firstChild.textContent = o.userData.name;
+  s.lastChild.textContent = o.userData.hw ? `Tornillería · ${n} en la pieza` : `Chapa de ${o.userData.name.startsWith('Caj') ? '1,5' : cur[3]} mm · ${n} igual${n > 1 ? 'es' : ''} en la pieza`;
+}
+const ray = new THREE.Raycaster(), pt = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || !root) return;
+  const r = renderer.domElement.getBoundingClientRect(); pt.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(pt, cam); const hit = ray.intersectObject(root, true).find(h => h.object.isMesh && h.object.visible && h.object.userData.g && h.object.userData.g.visible);
+  pick(hit ? hit.object.userData.g : null);
+});
+document.getElementById('ex').oninput = applyEx;
+document.getElementById('hw').onchange = applyHw;
+document.getElementById('spin').onchange = e => { ctl.autoRotate = e.target.checked; };
+addEventListener('hashchange', () => load(location.hash.slice(1)));
+nav(); resize(); load(location.hash.slice(1) || 'mesilla');
+renderer.setAnimationLoop(() => { ctl.update(); renderer.render(scene, cam); });
+</script>
+</body>
+</html>

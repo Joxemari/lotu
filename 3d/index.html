@@ -122,16 +122,48 @@ function build(g, p) {
     groups.push(o);
   });
   root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root), ctr = box.getCenter(new THREE.Vector3()), ext = box.getSize(new THREE.Vector3());
+  groups.forEach(o => { if (!o.userData.home) o.userData.home = o.getWorldPosition(new THREE.Vector3()); else o.position.copy(o.parent.worldToLocal(o.userData.home.clone())); });
+  root.updateMatrixWorld(true);
+  const box =new THREE.Box3().setFromObject(root), ctr = box.getCenter(new THREE.Vector3()), ext = box.getSize(new THREE.Vector3());
   const big = Math.max(ext.x, ext.y, ext.z);
-  groups.forEach(o => {
-    if (!o.userData.home) o.userData.home = o.getWorldPosition(new THREE.Vector3());
-    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()), v = c.sub(ctr);
-    const e = [ext.x, ext.y, ext.z], vv = [v.x, v.y, v.z];
-    const ax = [0, 1, 2].reduce((b, i) => Math.abs(vv[i]) / Math.max(e[i], 1e-6) > Math.abs(vv[b]) / Math.max(e[b], 1e-6) ? i : b, 0);
-    const rel = vv[ax] / Math.max(e[ax] / 2, 1e-6);
-    const d = new THREE.Vector3(); d.setComponent(ax, rel * 0.42 * big + (o.userData.hw && Math.abs(rel) > 0.2 ? Math.sign(rel) * 0.14 * big : 0));
-    o.userData.dir = d;
+  // Explosión por capas: cada chapa se separa a lo largo de su normal y la tornillería
+  // se intercala en el orden real de la unión (tornillo · chapa · separador · chapa · … · tuerca).
+  const C = [ctr.x, ctr.y, ctr.z], E = [ext.x, ext.y, ext.z];
+  const info = groups.map(o => {
+    const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+    const cc = [c.x, c.y, c.z], ss = [s.x, s.y, s.z], lo = [b.min.x, b.min.y, b.min.z], hi = [b.max.x, b.max.y, b.max.z];
+    const n = o.userData.name.toLowerCase();
+    const role = !o.userData.hw ? 'panel' : n.startsWith('separador') ? 'spacer' : n.startsWith('tornillo') ? 'bolt' : n.startsWith('tuerca') ? 'nut' : 'hw';
+    return { o, cc, ss, lo, hi, role, ax: -1 };
+  });
+  const thin = i => [0, 1, 2].reduce((b, k) => i.ss[k] < i.ss[b] ? k : b, 0);
+  info.forEach(i => { if (i.role === 'panel' || i.role === 'spacer') i.ax = thin(i); });
+  const spacers = info.filter(i => i.role === 'spacer');
+  info.forEach(i => {
+    if (i.ax >= 0) return;
+    let best = null, bd = Infinity;
+    spacers.forEach(s => { const d = Math.hypot(...[0, 1, 2].map(k => i.cc[k] - s.cc[k])); if (d < bd) { bd = d; best = s; } });
+    if (best && bd < 0.08 * big) { i.ax = best.ax; return; }
+    const vv = [0, 1, 2].map(k => (i.cc[k] - C[k]) / Math.max(E[k], 1e-6));
+    i.ax = [0, 1, 2].reduce((b, k) => Math.abs(vv[k]) > Math.abs(vv[b]) ? k : b, 0);
+  });
+  info.forEach(i => {
+    const a = i.ax, out = i.cc[a] >= C[a];
+    // La cabeza del tornillo queda por fuera; la tuerca de manguito, por dentro.
+    i.key = i.role === 'bolt' ? (out ? i.hi[a] : i.lo[a]) : i.role === 'nut' ? (out ? i.lo[a] : i.hi[a]) : i.cc[a];
+  });
+  const base = 0.12 * big, gap = 0.07 * big;
+  [0, 1, 2].forEach(a => {
+    const on = info.filter(i => i.ax === a);
+    for (const side of [1, -1]) {
+      const s = on.filter(i => (side > 0) === (i.key >= C[a]));
+      const lv = [...new Set(s.map(i => Math.round(Math.abs(i.key - C[a]) * 2) / 2))].sort((p, q) => p - q);
+      const layers = []; lv.forEach(v => { if (!layers.length || v - layers[layers.length - 1] > 0.6) layers.push(v); });
+      s.forEach(i => {
+        const v = Math.abs(i.key - C[a]); let r = 0; layers.forEach((l, k) => { if (Math.abs(l - v) <= 0.6) r = k; });
+        const d = new THREE.Vector3(); d.setComponent(a, side * (base + r * gap)); i.o.userData.dir = d;
+      });
+    }
   });
   const list = document.getElementById('parts'); list.innerHTML = '';
   const cnt = {}; groups.filter(o => !o.userData.hw).forEach(o => { cnt[o.userData.name] = (cnt[o.userData.name] || 0) + 1; });

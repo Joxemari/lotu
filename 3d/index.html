@@ -75,9 +75,9 @@ if (QS.has('embed')) document.body.classList.add('embed');
 if (QS.has('bare')) document.body.classList.add('bare');
 let mode = QS.has('caja') ? 'box' : 'ass';
 // Caja de cada pieza (interior en mm, estimada; ver sección Packaging de la web)
-const PACK = { colgador:['S',200,150,70,1], bandeja:['M',460,340,90,1], caja_mesa:['M',460,340,90,1], modulo:['M',460,340,120,1], mesilla:['M',460,340,170,1],
-  drawer:['M',460,340,240,1], drawer3:['M',460,340,240,3], aparador_pared:['M',460,340,380,1], colgador_largo:['L',1030,370,90,1], balda_doble:['L',1030,370,100,1],
-  elevador:['L',1030,370,130,1], zapatero:['L',1030,370,180,1], mesa_cafe:['XL',1030,570,130,1] };
+const PACK = { colgador:['S',200,150,70,1], bandeja:['M15',500,400,90,1], caja_mesa:['M15',500,400,90,1], modulo:['M15',500,400,120,1], mesilla:['M25',500,400,170,1],
+  drawer:['M25',500,400,240,1], drawer3:['M25',500,400,240,3], aparador_pared:['M25',500,400,210,2], colgador_largo:['L',1000,300,90,1], balda_doble:['L',1000,300,100,1],
+  elevador:['L',1000,300,130,1], zapatero:['XL',1030,570,180,1], mesa_cafe:['XL',1030,570,130,1] };
 
 const stage = document.getElementById('stage'), msg = document.getElementById('msg');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -192,7 +192,7 @@ function build(g, p) {
 let boxGroup = null, packItems = [], packInfo = null, bag = null;
 const V = () => new THREE.Vector3(), AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 function buildPack(p) {
-  const B = PACK[p[0]] || ['M', 460, 340, 200, 1]; const [ref, bx, bz, bh, nBox] = B;
+  const B = PACK[p[0]] || ['M25', 500, 400, 250, 1]; const [ref, bx, bz, bh, nBox] = B;
   packItems = [];
   groups.filter(o => !o.userData.hw).forEach(o => {
     o.position.copy(o.userData.home); o.quaternion.copy(o.userData.homeQ); o.updateMatrixWorld(true);
@@ -219,7 +219,7 @@ function buildPack(p) {
   bag = new THREE.Mesh(new THREE.BoxGeometry(160, 15, 110), new THREE.MeshStandardMaterial({ color: 0xb08a55, roughness: 0.95 }));
   bag.userData.bagY = ys[nBox - 1]; boxGroup.add(bag);
   packInfo = { ref, bx, bz, bh, nBox, top: Math.max(...ys) };
-  document.getElementById('boxinfo').textContent = `${nBox > 1 ? nBox + ' × ' : ''}Caja ${ref} · interior ${bx} × ${bz} × ${bh} mm (estimada). Chapas planas, de mayor a menor; papel kraft entre chapas y la bolsa de tornillería encima.`;
+  document.getElementById('boxinfo').textContent = `${nBox > 1 ? nBox + ' × ' : ''}Caja ${ref} · interior ${bx} × ${bz} mm, cortada a ${bh} mm de alto (${ref==='XL'?'a medida, estimada':'de catálogo'}). Chapas planas, de mayor a menor; papel kraft entre chapas y la bolsa de tornillería encima.`;
 }
 function applyEx() {
   const f = +document.getElementById('ex').value;

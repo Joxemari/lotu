@@ -75,8 +75,8 @@ if (QS.has('embed')) document.body.classList.add('embed');
 if (QS.has('bare')) document.body.classList.add('bare');
 let mode = QS.has('caja') ? 'box' : 'ass';
 // Caja de cada pieza (interior en mm, estimada; ver sección Packaging de la web)
-const PACK = { colgador:['S',200,150,70,1], bandeja:['M',480,360,90,1], caja_mesa:['M',480,360,90,1], modulo:['M',480,360,120,1], mesilla:['M',480,360,170,1],
-  drawer:['M',480,360,240,1], drawer3:['M',480,360,240,3], aparador_pared:['M',480,360,380,1], colgador_largo:['L',1030,370,90,1], balda_doble:['L',1030,370,100,1],
+const PACK = { colgador:['S',200,150,70,1], bandeja:['M',460,340,90,1], caja_mesa:['M',460,340,90,1], modulo:['M',460,340,120,1], mesilla:['M',460,340,170,1],
+  drawer:['M',460,340,240,1], drawer3:['M',460,340,240,3], aparador_pared:['M',460,340,380,1], colgador_largo:['L',1030,370,90,1], balda_doble:['L',1030,370,100,1],
   elevador:['L',1030,370,130,1], zapatero:['L',1030,370,180,1], mesa_cafe:['XL',1030,570,130,1] };
 
 const stage = document.getElementById('stage'), msg = document.getElementById('msg');
@@ -192,7 +192,7 @@ function build(g, p) {
 let boxGroup = null, packItems = [], packInfo = null, bag = null;
 const V = () => new THREE.Vector3(), AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 function buildPack(p) {
-  const B = PACK[p[0]] || ['M', 480, 360, 200, 1]; const [ref, bx, bz, bh, nBox] = B;
+  const B = PACK[p[0]] || ['M', 460, 340, 200, 1]; const [ref, bx, bz, bh, nBox] = B;
   packItems = [];
   groups.filter(o => !o.userData.hw).forEach(o => {
     o.position.copy(o.userData.home); o.quaternion.copy(o.userData.homeQ); o.updateMatrixWorld(true);

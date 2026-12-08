@@ -32,6 +32,8 @@ ul{list-style:none;margin:0;padding:0}
 li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--hair);cursor:pointer}
 li:hover,li.on{color:var(--signal)}
 .hint{color:var(--muted)}
+.mode{display:flex}.mode button{flex:1;font:13px/18px "JetBrains Mono",monospace;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:6px 8px;cursor:pointer}.mode button+button{border-left:0}.mode button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+body.bare header{display:none}
 body.embed header,body.embed nav{display:none}
 @media (max-width:760px){main{grid-template-columns:1fr}aside{border-left:0;border-top:2px solid var(--ink)}#stage{min-height:60vh}}
 </style>
@@ -44,6 +46,8 @@ body.embed header,body.embed nav{display:none}
 <div id="stage"><div id="msg" class="mono">Cargando…</div></div>
 <aside>
 <div><h2 id="pname"></h2><div id="pes" class="mono hint"></div></div>
+<div class="mode mono" role="group" aria-label="Vista"><button type="button" id="mAss" aria-pressed="true">Montado</button><button type="button" id="mBox" aria-pressed="false">En la caja</button></div>
+<div id="boxinfo" class="mono hint" hidden></div>
 <label class="r mono">Separación<input id="ex" type="range" min="0" max="1" step="0.01" value="0.55"></label>
 <label class="chk mono"><input id="hw" type="checkbox" checked> Tornillería</label>
 <label class="chk mono"><input id="spin" type="checkbox"> Girar solo</label>
@@ -65,7 +69,14 @@ const P = [
  ["aparador_pared","Cabinet 1026","Aparador de pared",3]];
 const HW = {tornillo:"Tornillo M6 cabeza plana",tuerca_de_manguito:"Tuerca de manguito",separador:"Separador de goma Ø24 × 6",deslizador:"Tira deslizante POM",tope:"Tope",carril:"Carril de puerta corredera",arandela:"Arandela"};
 const fix = s => { try { return decodeURIComponent(escape(s)); } catch (e) { return s; } };
-if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+const QS = new URLSearchParams(location.search);
+if (QS.has('embed')) document.body.classList.add('embed');
+if (QS.has('bare')) document.body.classList.add('bare');
+let mode = QS.has('caja') ? 'box' : 'ass';
+// Caja de cada pieza (interior en mm, estimada; ver sección Packaging de la web)
+const PACK = { colgador:['S',200,150,70,1], bandeja:['M',480,360,90,1], caja_mesa:['M',480,360,90,1], modulo:['M',480,360,120,1], mesilla:['M',480,360,170,1],
+  drawer:['M',480,360,240,1], drawer3:['M',480,360,240,3], aparador_pared:['M',480,360,380,1], colgador_largo:['L',1030,370,90,1], balda_doble:['L',1030,370,100,1],
+  elevador:['L',1030,370,130,1], zapatero:['L',1030,370,180,1], mesa_cafe:['XL',1030,570,130,1] };
 
 const stage = document.getElementById('stage'), msg = document.getElementById('msg');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -102,16 +113,16 @@ function load(id) {
   document.getElementById('pes').textContent = `${p[2]} · chapa de ${p[3]} mm`;
   msg.hidden = false; msg.textContent = 'Cargando…';
   const go = g => build(g, p);
-  if (cache[p[0]]) return go(cache[p[0]]);
-  loader.load(`glb/${p[0]}.glb`, g => { cache[p[0]] = g; go(g); }, undefined, () => { msg.textContent = 'No se pudo cargar el modelo.'; });
+  loader.load(`glb/${p[0]}.glb`, g => go(g), undefined, () => { msg.textContent = 'No se pudo cargar el modelo.'; });
 }
 
 function build(g, p) {
   cur = p;
   if (root) scene.remove(root);
-  root = g.scene; scene.add(root); groups = []; selected = null;
+  if (boxGroup) { scene.remove(boxGroup); boxGroup = null; }
+  groups = []; selected = null;
   const json = g.parser.json;
-  root.traverse(o => {
+  g.scene.traverse(o => {
     const a = g.parser.associations.get(o); const raw = a && a.nodes !== undefined ? json.nodes[a.nodes].name || '' : '';
     if (!raw.includes('__')) return;
     const [kind, rest] = raw.split('__'); const name = fix(rest.replace(/_\d+$/, '')).replace(' (opcional)', '');
@@ -121,6 +132,9 @@ function build(g, p) {
       if (!hw && !m.userData.edges) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), edgeMat); m.add(e); m.userData.edges = e; } } });
     groups.push(o);
   });
+  g.scene.updateMatrixWorld(true);
+  root = new THREE.Group(); scene.add(root); groups.forEach(o => root.attach(o));
+  groups.forEach(o => { o.userData.homeQ = o.quaternion.clone(); });
   root.updateMatrixWorld(true);
   groups.forEach(o => { if (!o.userData.home) o.userData.home = o.getWorldPosition(new THREE.Vector3()); else o.position.copy(o.parent.worldToLocal(o.userData.home.clone())); });
   root.updateMatrixWorld(true);
@@ -168,19 +182,77 @@ function build(g, p) {
   const list = document.getElementById('parts'); list.innerHTML = '';
   const cnt = {}; groups.filter(o => !o.userData.hw).forEach(o => { cnt[o.userData.name] = (cnt[o.userData.name] || 0) + 1; });
   Object.entries(cnt).forEach(([n, c]) => { const li = document.createElement('li'); li.innerHTML = `<span></span><span>${c}</span>`; li.firstChild.textContent = n; li.onclick = () => pick(groups.find(o => o.userData.name === n)); list.append(li); });
-  applyEx(); applyHw();
-  const dist = big * 2.6 * 1.6;
-  ctl.target.copy(ctr); cam.position.copy(ctr).add(new THREE.Vector3(-1, 0.75, 1.15).normalize().multiplyScalar(dist));
-  cam.near = big / 100; cam.far = big * 40; cam.updateProjectionMatrix(); ctl.update();
+  buildPack(p);
+  setMode(mode);
   document.getElementById('sel').innerHTML = '<span class="hint">Toca una pieza para ver qué es.</span>';
   msg.hidden = true;
 }
 
+let boxGroup = null, packItems = [], packInfo = null, bag = null;
+const V = () => new THREE.Vector3(), AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
+function buildPack(p) {
+  const B = PACK[p[0]] || ['M', 480, 360, 200, 1]; const [ref, bx, bz, bh, nBox] = B;
+  packItems = [];
+  groups.filter(o => !o.userData.hw).forEach(o => {
+    o.position.copy(o.userData.home); o.quaternion.copy(o.userData.homeQ); o.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(o), s = b.getSize(V()), sz = [s.x, s.y, s.z];
+    const k = sz.indexOf(Math.min(...sz)), q = new THREE.Quaternion();
+    if (k === 0) q.setFromAxisAngle(AX[2], Math.PI / 2); else if (k === 2) q.setFromAxisAngle(AX[0], -Math.PI / 2);
+    o.quaternion.premultiply(q); o.updateMatrixWorld(true); b.setFromObject(o); b.getSize(s);
+    if (s.z > s.x) { o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AX[1], Math.PI / 2)); o.updateMatrixWorld(true); b.setFromObject(o); b.getSize(s); }
+    packItems.push({ o, q: o.quaternion.clone(), pos: o.position.clone(), c: b.getCenter(V()), min: b.min.clone(), s: s.clone() });
+  });
+  packItems.sort((a, b) => b.s.x * b.s.z - a.s.x * a.s.z || b.s.y - a.s.y);
+  // Reparto en cajas (el cajón × 3 va en tres cajas M iguales)
+  packItems.forEach((it, i) => { it.box = i % nBox; });
+  const ys = Array(nBox).fill(10);
+  packItems.forEach(it => { it.y0 = ys[it.box]; it.layer = packItems.filter(o => o.box === it.box && o.y0 !== undefined && o !== it).length; ys[it.box] += it.s.y; });
+  boxGroup = new THREE.Group(); scene.add(boxGroup);
+  const wire = new THREE.LineBasicMaterial({ color: 0x8a6a3a });
+  const kraft = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.9, transparent: true, opacity: 0.12, depthWrite: false });
+  for (let i = 0; i < nBox; i++) {
+    const geo = new THREE.BoxGeometry(bx, bh, bz), z = i * (bz + 120);
+    const m = new THREE.Mesh(geo, kraft); m.position.set(0, bh / 2, z); boxGroup.add(m);
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), wire); e.position.copy(m.position); boxGroup.add(e);
+  }
+  bag = new THREE.Mesh(new THREE.BoxGeometry(160, 15, 110), new THREE.MeshStandardMaterial({ color: 0xb08a55, roughness: 0.95 }));
+  bag.userData.bagY = ys[nBox - 1]; boxGroup.add(bag);
+  packInfo = { ref, bx, bz, bh, nBox, top: Math.max(...ys) };
+  document.getElementById('boxinfo').textContent = `${nBox > 1 ? nBox + ' × ' : ''}Caja ${ref} · interior ${bx} × ${bz} × ${bh} mm (estimada). Chapas planas, de mayor a menor; papel kraft entre chapas y la bolsa de tornillería encima.`;
+}
 function applyEx() {
   const f = +document.getElementById('ex').value;
-  groups.forEach(o => { const w = o.userData.home.clone().addScaledVector(o.userData.dir, f); o.position.copy(o.parent.worldToLocal(w)); });
+  if (mode === 'box') {
+    const g = 0.6 * f;
+    packItems.forEach(it => {
+      const z = it.box * (packInfo.bz + 120), y = it.y0 + it.layer * f * 90;
+      it.o.quaternion.copy(it.q);
+      it.o.position.copy(it.pos).add(new THREE.Vector3(-it.c.x, y - it.min.y, z - it.c.z));
+    });
+    const nb = packItems.filter(o => o.box === packInfo.nBox - 1).length;
+    bag.position.set(0, bag.userData.bagY + 8 + nb * f * 90, (packInfo.nBox - 1) * (packInfo.bz + 120));
+    return;
+  }
+  groups.forEach(o => { o.quaternion.copy(o.userData.homeQ); const w = o.userData.home.clone().addScaledVector(o.userData.dir, f); o.position.copy(o.parent.worldToLocal(w)); });
 }
-function applyHw() { const on = document.getElementById('hw').checked; groups.forEach(o => { if (o.userData.hw) o.visible = on; }); }
+function applyHw() { const on = document.getElementById('hw').checked && mode === 'ass'; groups.forEach(o => { if (o.userData.hw) o.visible = on; }); }
+function fit() {
+  root.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(root); if (mode === 'box' && boxGroup) b.union(new THREE.Box3().setFromObject(boxGroup));
+  const c = b.getCenter(V()), s = b.getSize(V()), big = Math.max(s.x, s.y, s.z);
+  ctl.target.copy(c); cam.position.copy(c).add(new THREE.Vector3(-1, 0.75, 1.15).normalize().multiplyScalar(big * 2.4));
+  cam.near = big / 100; cam.far = big * 40; cam.updateProjectionMatrix(); ctl.update();
+}
+function setMode(m) {
+  mode = m;
+  document.getElementById('mAss').setAttribute('aria-pressed', m === 'ass'); document.getElementById('mBox').setAttribute('aria-pressed', m === 'box');
+  document.getElementById('boxinfo').hidden = m !== 'box';
+  document.getElementById('hw').disabled = m === 'box';
+  if (boxGroup) boxGroup.visible = m === 'box';
+  if (m === 'box') document.getElementById('ex').value = 0; else if (+document.getElementById('ex').value === 0) document.getElementById('ex').value = 0.55;
+  if (m === 'box') { const e = document.getElementById('ex'); e.value = 1; applyEx(); fit(); e.value = 0; applyEx(); applyHw(); return; }
+  applyEx(); applyHw(); fit();
+}
 function pick(o) {
   if (selected) selected.traverse(m => { if (m.isMesh) m.material = selected.userData.hw ? MAT.hw : (MAT[selected.userData.kind] || MAT.panel); });
   selected = o || null;
@@ -201,6 +273,8 @@ renderer.domElement.addEventListener('pointerup', e => {
   pick(hit ? hit.object.userData.g : null);
 });
 document.getElementById('ex').oninput = applyEx;
+document.getElementById('mAss').onclick = () => setMode('ass');
+document.getElementById('mBox').onclick = () => setMode('box');
 document.getElementById('hw').onchange = applyHw;
 document.getElementById('spin').onchange = e => { ctl.autoRotate = e.target.checked; };
 addEventListener('hashchange', () => load(location.hash.slice(1)));

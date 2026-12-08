@@ -60,6 +60,7 @@ body.embed header,body.embed nav{display:none}
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const P = [
  ["elevador","Riser 700","Elevador de pantalla",5],["caja_mesa","Box 350","Caja bajo mesa",3],["bandeja","Tray 350","Bandeja",3],
@@ -96,7 +97,7 @@ const MAT = { panel: new THREE.MeshStandardMaterial({ color: 0xc9cbcd, metalness
 const edgeMat = new THREE.LineBasicMaterial({ color: 0x1b1c1e, transparent: true, opacity: 0.55 });
 
 let root = null, groups = [], selected = null, cur = null;
-const loader = new GLTFLoader(), cache = {};
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 
 function resize() { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
 addEventListener('resize', resize);

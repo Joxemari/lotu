@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOTU · Bolted furniture</title>
+<meta name="claude:search" content="Shop and waitlist website for LOTU, a bolted sheet-metal furniture brand. Visitors swing and unbolt 3D pieces hanging in a dark hero, scroll to watch a monitor riser go from a flat stack of sheets to assembled, browse the first drop and join a waitlist. Industrial look in black, off-white and signal orange, like a product launch page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#F2F1EE,#151617);--ink:light-dark(#1B1C1E,#EDECE8);--muted:light-dark(#5E6064,#A3A5A9);--hair:light-dark(#C9C8C3,#34363A);--void:#0B0C0D;--sig:#F44611;--on:#1B1C1E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 'Barlow Semi Condensed',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:.95;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+a{color:inherit}
+.mono{font:13px/1.4 'JetBrains Mono',ui-monospace,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+button,.btn{font:700 16px/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em;min-height:48px;padding:0 22px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:8px;padding:12px clamp(16px,3vw,32px);color:#EDECE8;transition:background .3s,color .3s}
+nav.solid{background:var(--paper);color:var(--ink);border-bottom:1px solid var(--hair)}
+nav img{height:30px;display:block}
+nav .links{display:flex;gap:4px;margin-left:auto}
+nav .links a{text-decoration:none;font-weight:700;text-transform:uppercase;padding:12px 10px}
+nav .links a:hover{color:var(--sig)}
+nav .btn{min-height:42px;background:var(--sig);border-color:var(--sig);color:var(--on)}
+@media(max-width:700px){nav .links{display:none}nav .btn{margin-left:auto}}
+</style>
+<nav id="nav">
+  <a href="#top" aria-label="LOTU home"><img src="../img/lotu-stamp-signal.svg" alt="LOTU"></a>
+  <div class="links"><a href="#flat">System</a><a href="#shop">Shop</a><a href="#joint">Joint</a><a href="#finish">Finishes</a></div>
+  <a class="btn" href="#list">Join waitlist</a>
+</nav>
+
+<style>
+#top{position:relative;height:100svh;min-height:560px;background:radial-gradient(120% 80% at 50% 0%,#1D1F22 0%,var(--void) 60%);color:#EDECE8;overflow:hidden}
+#hero{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#hero.grab{cursor:grabbing}
+.hcopy{position:absolute;left:clamp(16px,4vw,48px);bottom:clamp(20px,5vh,56px);pointer-events:none;max-width:min(640px,92vw)}
+.hcopy h1{font-size:clamp(56px,10.5vw,148px);line-height:.86}
+.hcopy h1 span{display:inline-block;background:var(--sig);color:var(--on);padding:0 .08em;margin-top:.04em}
+.hcopy p{font-size:clamp(17px,1.6vw,21px);margin:18px 0 0;max-width:30em;color:#C9C8C3}
+.hcopy .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;pointer-events:auto}
+.hcopy .btn.fill{background:#EDECE8;color:#1B1C1E;border-color:#EDECE8}
+.hud{position:absolute;right:clamp(16px,3vw,40px);bottom:clamp(20px,5vh,56px);display:grid;gap:10px;justify-items:end;text-align:right}
+.hud .mono{color:#8E9095}
+.sw{display:flex;gap:6px}
+.sw button{min-height:44px;padding:0 14px;font-size:14px;border:1px solid #3A3C40;color:#EDECE8;gap:8px}
+.sw button i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.sw button[aria-pressed=true]{border-color:#EDECE8}
+#load{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#8E9095}
+@media(max-width:760px){.hud .mono{display:none}.hud{left:16px;right:16px;bottom:auto;top:72px;justify-items:start;text-align:left}.hcopy p{display:none}}
+</style>
+<header id="top">
+  <canvas id="hero" aria-label="Six LOTU pieces hanging in 3D. Drag one to swing it, click to unbolt it."></canvas>
+  <div id="load" class="mono">Loading pieces…</div>
+  <div class="hcopy">
+    <h1>Ships flat.<br><span>Pops up.</span></h1>
+    <p>Bolted furniture. Laser-cut sheet, folded and joined with one bolt, one spacer and one key. It arrives flat and goes up on your floor.</p>
+    <div class="row"><a class="btn fill" href="#list">Join the waitlist →</a><a class="btn" href="#shop">See Drop 01</a></div>
+  </div>
+  <div class="hud">
+    <div class="sw" id="sw" role="group" aria-label="Finish"></div>
+    <div class="mono">Drag to swing · Click to unbolt</div>
+    <div class="mono">Render · not a photo</div>
+  </div>
+</header>
+
+<style>
+.mq{background:var(--sig);color:var(--on);overflow:hidden;white-space:nowrap;border-block:2px solid var(--on)}
+.mq div{display:inline-block;font:800 clamp(22px,3vw,34px)/1 'Barlow Semi Condensed',sans-serif;text-transform:uppercase;padding:12px 0;animation:mq 28s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="mq" aria-hidden="true"><div>Ships flat · Pops up · One joint · One key · Zero glue · Bolted furniture · Made in Spain · Ships flat · Pops up · One joint · One key · Zero glue · Bolted furniture · Made in Spain ·&nbsp;</div></div>
+
+<style>
+#flat{position:relative;height:340vh;background:var(--void);color:#EDECE8}
+#flat .stick{position:sticky;top:0;height:100svh;overflow:hidden}
+#story{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;left:clamp(16px,4vw,48px);top:clamp(84px,14vh,140px);max-width:min(520px,90vw)}
+.cap .mono{color:var(--sig)}
+.cap h2{font-size:clamp(40px,6.5vw,92px);margin-top:12px}
+.cap p{color:#B5B7BA;font-size:19px;margin:14px 0 0;max-width:26em}
+.steps{position:absolute;left:clamp(16px,4vw,48px);right:clamp(16px,4vw,48px);bottom:clamp(20px,5vh,48px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.steps div{border-top:2px solid #3A3C40;padding-top:10px;color:#6E7075;transition:color .3s,border-color .3s}
+.steps div.on{border-color:var(--sig);color:#EDECE8}
+</style>
+<section id="flat" aria-label="From flat sheets to a finished piece">
+  <div class="stick">
+    <canvas id="story"></canvas>
+    <div class="cap">
+      <div class="mono" id="capk">Riser 700 · in the box</div>
+      <h2 id="caph">Flat.</h2>
+      <p id="capp">Every sheet of the monitor riser, stacked. Nothing pre-assembled, nothing welded.</p>
+    </div>
+    <div class="steps mono"><div id="s0" class="on">01 · In the box</div><div id="s1">02 · Bolt it</div><div id="s2">03 · Popped up</div></div>
+  </div>
+</section>
+
+<style>
+#shop{padding:clamp(64px,9vw,120px) 0}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.shead h2{font-size:clamp(48px,8vw,112px)}
+.shead p{max-width:28em;margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));border-top:2px solid var(--ink);border-left:1px solid var(--hair)}
+.card{border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);display:flex;flex-direction:column}
+.card .ph{aspect-ratio:4/5;overflow:hidden;background:#E4E2DD}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.card:hover img{transform:scale(1.04)}
+.card .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 14px 4px}
+.card h3{font-size:26px;text-transform:none;font-weight:800}
+.card .t span{font-weight:700;color:var(--muted)}
+.card .d{padding:0 14px;color:var(--muted)}
+.card .m{padding:6px 14px 14px;color:var(--muted)}
+.fd{display:flex;gap:2px;padding:6px 10px 0}
+.fd button{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:10px solid var(--paper);outline:1px solid var(--hair)}
+.fd button[aria-pressed=true]{outline:2px solid var(--ink)}
+.card a.w{margin-top:auto;border-top:1px solid var(--hair);padding:14px;font-weight:700;text-transform:uppercase;text-decoration:none;display:flex;justify-content:space-between}
+.card a.w:hover{background:var(--sig);color:var(--on)}
+.note{color:var(--muted);margin-top:16px}
+</style>
+<section id="shop">
+  <div class="wrap">
+    <div class="shead"><h2>Drop 01</h2><p>Eleven pieces, one joint. Every piece in the drop is in production as a prototype now; prices open with the waitlist.</p></div>
+    <div class="grid" id="grid"></div>
+    <p class="note mono">Images are renders of the prototypes, not photos; on-screen colour is approximate. The finish switch at the top changes every piece. Sizes width × depth × height.</p>
+  </div>
+</section>
+
+<style>
+#joint{background:var(--ink);color:var(--paper);padding:clamp(64px,9vw,120px) 0}
+.jg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.jg video{width:100%;display:block;background:#DADAD8;border:2px solid var(--paper)}
+#joint h2{font-size:clamp(44px,6vw,84px)}
+#joint p{font-size:19px;opacity:.8;max-width:30em}
+.parts{list-style:none;padding:0;margin:24px 0 0;border-top:1px solid color-mix(in srgb,var(--paper) 30%,transparent)}
+.parts li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--paper) 30%,transparent)}
+.parts b{color:var(--sig);font-weight:700;text-transform:uppercase}
+@media(max-width:820px){.jg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="joint">
+  <div class="wrap jg">
+    <video src="../kickstarter/media/union.mp4" autoplay muted loop playsinline aria-label="Animation of the LOTU joint going together"></video>
+    <div>
+      <h2>One joint.<br>The whole family.</h2>
+      <p>Two sheets, a 6 mm spacer, a bolt from one side and a sleeve nut from the other. Both heads look the same, so every piece reads the same from any side — and the 6 mm line between sheets is the signature.</p>
+      <ul class="parts">
+        <li><b>Bolt</b><span>M6, flat head Ø15</span></li>
+        <li><b>Sheet</b><span>Two of them, 3 or 5 mm, Ø10 hole</span></li>
+        <li><b>Spacer</b><span>Rubber, Ø24 × 6 mm</span></li>
+        <li><b>Sleeve nut</b><span>Same head as the bolt, from the other side</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.duo>div{padding:clamp(40px,6vw,88px) clamp(16px,4vw,56px)}
+.duo h2{font-size:clamp(44px,6vw,88px)}
+.duo p{font-size:20px;max-width:24em}
+.k{background:var(--void);color:#EDECE8;position:relative;overflow:hidden}
+.k svg{position:absolute;right:clamp(16px,5vw,64px);bottom:-10px;height:70%;opacity:.95}
+.mv{background:var(--sig);color:var(--on)}
+@media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}.k svg{height:40%;opacity:.35}}
+</style>
+<section class="duo">
+  <div class="k">
+    <h2>Keep<br>the key.</h2>
+    <p>Every LOTU piece goes together with the same 5 mm Allen key. It comes in the box, in the paper bag with the bolts.</p>
+    <svg viewBox="0 0 60 120" aria-hidden="true"><path d="M8 0v104h50" fill="none" stroke="#F44611" stroke-width="16"/></svg>
+  </div>
+  <div class="mv">
+    <h2>Moving<br>out?</h2>
+    <p>Unbolt it, stack the sheets, box it again. Your furniture moves as flat as it arrived.</p>
+  </div>
+</section>
+
+<style>
+#finish{padding:clamp(64px,9vw,120px) 0}
+#finish h2{font-size:clamp(44px,6vw,88px);margin-bottom:28px}
+.fin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fin div{aspect-ratio:1/1.1;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--hair)}
+.fin h3{font-size:clamp(30px,4vw,52px);text-transform:none}
+.fin p{margin:6px 0 0}
+@media(max-width:700px){.fin{grid-template-columns:minmax(0,1fr)}.fin div{aspect-ratio:auto;min-height:200px}}
+</style>
+<section id="finish">
+  <div class="wrap">
+    <h2>Three finishes.</h2>
+    <div class="fin">
+      <div style="background:linear-gradient(135deg,#E6E7E8,#B9BCBF 55%,#DCDDDE);color:#1B1C1E"><h3>Raw</h3><p>Bare aluminium, unpainted. Always in the collection.</p></div>
+      <div style="background:#292C2F;color:#EDECE8"><h3>Ristretto</h3><p>Graphite, RAL 9011. Always in the collection.</p></div>
+      <div style="background:#E75B12;color:#1B1C1E"><h3>Spritz</h3><p>Orange, RAL 2004. Drop 02, limited run.</p></div>
+    </div>
+    <p class="note mono">Screen colours are approximate.</p>
+  </div>
+</section>
+
+<style>
+#list{border-top:2px solid var(--ink)}
+.lg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(64px,9vw,120px) 0}
+#list h2{font-size:clamp(56px,9vw,128px)}
+form{display:flex;border:2px solid var(--ink)}
+form input{flex:1;font:16px 'JetBrains Mono',monospace;padding:0 16px;min-height:56px;border:0;background:transparent;color:var(--ink)}
+form button{background:var(--ink);color:var(--paper);border:0;min-height:56px}
+#ok{margin-top:12px;min-height:1.4em}
+@media(max-width:760px){.lg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="list">
+  <div class="wrap lg">
+    <h2>Get in before Drop 01.</h2>
+    <div>
+      <p style="font-size:20px;margin-top:0">The first run is short. Leave your email and you hear when Drop 01 opens. One email per drop, nothing else.</p>
+      <form id="wl" novalidate><label for="em" class="mono" style="position:absolute;left:-9999px">Email</label><input id="em" type="email" placeholder="you@email.com" autocomplete="email"><button>Count me in</button></form>
+      <p id="ok" class="mono" aria-live="polite"></p>
+      <p class="mono note">Preview: this form doesn't send anything yet.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--void);color:#EDECE8;padding:40px 0 0;overflow:hidden}
+footer .r{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer .big{font:800 clamp(120px,30vw,440px)/.78 'Barlow Semi Condensed',sans-serif;letter-spacing:-.03em;margin:40px 0 -.08em -.04em;color:#EDECE8}
+</style>
+<footer>
+  <div class="wrap">
+    <div class="r mono"><span>Bolted furniture · Made in Spain</span><a href="https://www.instagram.com/lotu.works/">@lotu.works</a><span>Privacy · Legal notice — coming soon</span></div>
+    <div class="big" aria-hidden="true">LOTU</div>
+  </div>
+</footer>
+
+<script>
+{
+const P=[["elevador","Riser 700","Monitor riser","700 × 280 × 100","5 mm · 6 sheets · 6.9 kg"],["caja_mesa","Box 350","Under-desk box","350 × 300 × 285","3 mm · 5 sheets · 3.4 kg"],["bandeja","Tray 350","Tray","350 × 300 × 55","3 mm · 5 sheets · 1.4 kg"],["zapatero","Rack 1050","Shoe rack","1,050 × 350 × 180","5 mm · 7 sheets · 13.9 kg"],["balda_doble","Shelf 600","Wall shelf","600 × 211 × 110","5 mm · 2 sheets · 3.1 kg"],["drawer","Drawer 350","Wall drawer","350 × 300 × 100","3 mm · 8 sheets · 3.8 kg"],["modulo","Cube 350","Stackable cube","350 × 300 × 350","3 mm · 6 sheets · 5.2 kg"],["aparador_pared","Cabinet 1026","Wall cabinet","1,026 × 300 × 350","3 mm · 19 sheets · 16.5 kg"],["colgador","Hook 60","Hook","60 × 71 × 120","5 mm · 2 sheets · 0.2 kg"],["colgador_largo","Rail 900","Coat rail","900 × 72 × 90","5 mm · 9 sheets · 2.6 kg"],["mesa_cafe","Low Table 1050","Coffee table","1,050 × 550 × 340","3 mm · 6 sheets · 16.6 kg"]];
+const F=[['raw','Raw','#C9CBCD'],['ristretto','Ristretto','#292C2F'],['spritz','Spritz','#E75B12']];
+const grid=document.getElementById('grid');
+grid.innerHTML=P.map(p=>`<article class="card" data-p="${p[0]}"><div class="ph"><img loading="lazy" src="../img/uso/${p[0]}_raw.jpg" alt="${p[1]} in Raw, render in a room"></div><div class="t"><h3>${p[1]}</h3><span>€ —</span></div><div class="d">${p[2]}</div><div class="fd" role="group" aria-label="${p[1]} finish">${F.map((f,i)=>`<button type="button" data-w="${f[0]}" aria-label="${f[1]}" aria-pressed="${i==0}" style="background:${f[2]}"></button>`).join('')}</div><div class="m mono">${p[3]} mm<br>${p[4]}</div><a class="w" href="#list">Waitlist <span>→</span></a></article>`).join('');
+const setCard=(c,w)=>{const p=P.find(x=>x[0]===c.dataset.p),f=F.find(x=>x[0]===w),i=c.querySelector('img');i.src=`../img/uso/${p[0]}_${w}.jpg`;i.alt=`${p[1]} in ${f[1]}, render in a room`;c.querySelectorAll('.fd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w))};
+grid.addEventListener('click',e=>{const b=e.target.closest('.fd button');if(b)setCard(b.closest('.card'),b.dataset.w)});
+addEventListener('lotu-finish',e=>grid.querySelectorAll('.card').forEach(c=>setCard(c,e.detail)));
+const nav=document.getElementById('nav'),top=document.getElementById('top'),flat=document.getElementById('flat');
+addEventListener('scroll',()=>{const y=scrollY,f=flat.offsetTop,fe=f+flat.offsetHeight-innerHeight;nav.classList.toggle('solid',y>top.offsetHeight-60&&!(y>=f-60&&y<fe))},{passive:true});
+document.getElementById('wl').addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('em').value.trim(),ok=document.getElementById('ok');ok.textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?'Got it — preview only, nothing was sent.':'That email doesn’t look right.'});
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FIN={raw:{n:'Raw',c:0xDDDFE1,m:.55,r:.38,dot:'#C9CBCD'},ristretto:{n:'Ristretto',c:0x2B2D30,m:.25,r:.5,dot:'#292C2F'},spritz:{n:'Spritz',c:0xE75B12,m:.1,r:.45,dot:'#E75B12'}};
+const panelMat=new THREE.MeshStandardMaterial({color:FIN.raw.c,metalness:FIN.raw.m,roughness:FIN.raw.r});
+const hwMat=new THREE.MeshStandardMaterial({color:0x17181A,metalness:.3,roughness:.55});
+const edgeMat=new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.28});
+const sw=document.getElementById('sw');
+sw.innerHTML=Object.entries(FIN).map(([k,f],i)=>`<button data-k="${k}" aria-pressed="${i==0}"><i style="background:${f.dot};outline:1px solid #555"></i>${f.n}</button>`).join('');
+sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=FIN[b.dataset.k];panelMat.color.setHex(f.c);panelMat.metalness=f.m;panelMat.roughness=f.r;sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));dispatchEvent(new CustomEvent('lotu-finish',{detail:b.dataset.k}))});
+
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const getModel=id=>loader.loadAsync(`../3d/glb/${id}.glb`);
+
+// Turn a glTF into a group of parts (sheets and hardware) in one flat frame.
+function parts(g){
+  const root=new THREE.Group(),list=[];
+  g.scene.updateMatrixWorld(true);
+  const found=[];
+  g.scene.traverse(o=>{if(o.name&&o.name.includes('__'))found.push(o)});
+  const top=found.filter(o=>{let p=o.parent;while(p){if(found.includes(p))return false;p=p.parent}return true});
+  top.forEach(o=>{
+    const hw=o.name.startsWith('hw__');
+    o.traverse(m=>{if(m.isMesh){m.material=hw?hwMat:panelMat;if(!hw)m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,30),edgeMat))}});
+    root.attach(o);
+    list.push({o,hw,kind:o.name.split('__')[1]||'',home:o.position.clone(),homeQ:o.quaternion.clone()});
+  });
+  root.updateMatrixWorld(true);
+  // models may come in millimetres: bring everything to metres
+  const raw=new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()),kk=Math.max(raw.x,raw.y,raw.z)>20?.001:1;
+  if(kk!==1)list.forEach(p=>{p.o.position.multiplyScalar(kk);p.o.scale.multiplyScalar(kk);p.home.copy(p.o.position)});
+  root.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(root),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+  const big=Math.max(s.x,s.y,s.z);
+  // Explosion direction for "unbolt": sheets along their thinnest side, hardware outwards.
+  list.forEach(p=>{
+    const b=new THREE.Box3().setFromObject(p.o),pc=b.getCenter(new THREE.Vector3()),ps=b.getSize(new THREE.Vector3());
+    const v=pc.clone().sub(c);let ax;
+    if(!p.hw){const a=[ps.x,ps.y,ps.z];ax=a.indexOf(Math.min(...a))}
+    else{const a=[Math.abs(v.x)/s.x,Math.abs(v.y)/s.y,Math.abs(v.z)/s.z];ax=a.indexOf(Math.max(...a))}
+    const d=new THREE.Vector3();d.setComponent(ax,(v.getComponent(ax)>=0?1:-1)*big*(p.hw?.75:.45));
+    p.dir=d;p.box=b;p.size=ps;
+  });
+  return {root,list,box,c,s,big};
+}
+
+function makeRenderer(canvas){
+  const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;
+  return r;
+}
+function envFor(r,scene){const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture}
+function lights(scene){
+  const k=new THREE.DirectionalLight(0xffffff,1.6);k.position.set(-2,4,3);scene.add(k);
+  const rim=new THREE.DirectionalLight(0xFF8A5C,.7);rim.position.set(3,1,-4);scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x202124,.5));
+}
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+const back=t=>{const c=1.6;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+
+/* ---------- HERO: hanging pieces with pendulum physics ---------- */
+const hc=document.getElementById('hero'),load=document.getElementById('load');
+let hr;try{hr=makeRenderer(hc)}catch(e){load.textContent='3D needs WebGL — see the pieces below.'}
+if(hr){
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.01,100);
+  envFor(hr,scene);lights(scene);
+  const IDS=['colgador_largo','elevador','modulo','balda_doble','drawer'];
+  const front=new THREE.DirectionalLight(0xffffff,1.2);front.position.set(0,1,4);scene.add(front);
+  const H=[];let n=0;
+  const wireMat=new THREE.LineBasicMaterial({color:0x6A6C70,transparent:true,opacity:.7});
+  await Promise.all(IDS.map(async(id,i)=>{
+    const g=await getModel(id);const m=parts(g);
+    load.textContent=`Loading pieces… ${++n}/${IDS.length}`;
+    // hang from the top centre of the piece
+    m.root.position.set(-m.c.x,-m.box.max.y,-m.c.z);
+    const yaw=new THREE.Group();yaw.add(m.root);
+    const bob=new THREE.Group();bob.add(yaw);scene.add(bob);
+    const wg=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,0,0],3));
+    const wire=new THREE.Line(wg,wireMat);scene.add(wire);
+    H[i]={id,m,bob,yaw,wire,dx:0,dz:0,vx:0,vz:0,ry:Math.random()*6.28,vr:0,e:0,et:0,t0:-9,L:1,px:0,py:0,pz:0};
+  }));
+  load.remove();
+  let W=1,Hh=1,top=1;
+  function layout(){
+    const r=hc.getBoundingClientRect();W=r.width;Hh=r.height;hr.setSize(W,Hh,false);cam.aspect=W/Hh;
+    const portrait=W/Hh<.9,halfW=portrait?.95:1.75;
+    const dist=halfW/cam.aspect/Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+    top=halfW/cam.aspect;
+    cam.position.set(0,top*.45,dist);cam.lookAt(0,-top*.05,0);cam.updateProjectionMatrix();
+    // x and centre height as fractions of the half view; z for depth
+    const D=portrait?[[-.5,.28,0],[.45,.36,-.3],[-.5,-.14,.2],[.45,-.06,0],[0,.1,-.6]]
+                    :[[-.02,.55,-.4],[.42,.6,0],[.18,.02,.25],[.78,.2,-.2],[.62,-.25,.35]];
+    H.forEach((h,i)=>{const [x,y,z]=D[i];h.px=x*halfW;h.pz=z;h.py=top*2.2;h.L=h.py-(y*top+h.m.s.y/2)})
+  }
+  layout();addEventListener('resize',layout);
+
+  // pointer
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),hit=new THREE.Vector3();
+  let mp=null,lastMp=null,grab=null,down=null;
+  const toWorld=e=>{const r=hc.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);ray.ray.intersectPlane(plane,hit);return hit.clone()};
+  const pick=()=>{const objs=H.map(h=>h.bob);const x=ray.intersectObjects(objs,true)[0];if(!x)return null;return H.find(h=>{let o=x.object;while(o){if(o===h.bob)return true;o=o.parent}return false})};
+  hc.addEventListener('pointermove',e=>{mp=toWorld(e)});
+  hc.addEventListener('pointerleave',()=>{mp=lastMp=null});
+  hc.addEventListener('pointerdown',e=>{toWorld(e);const h=pick();down={x:e.clientX,y:e.clientY,h};if(h){grab=h;hc.classList.add('grab');hc.setPointerCapture(e.pointerId)}});
+  hc.addEventListener('pointerup',e=>{if(down&&down.h&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){const h=down.h;h.t0=performance.now()/1000}grab=null;down=null;hc.classList.remove('grab')});
+
+  const clock=new THREE.Clock();let vis=true;
+  new IntersectionObserver(([en])=>{vis=en.isIntersecting}).observe(hc);
+  function tick(){
+    requestAnimationFrame(tick);if(!vis)return;
+    const dt=Math.min(clock.getDelta(),1/30),t=clock.elapsedTime,now=performance.now()/1000;
+    const mv=mp&&lastMp?mp.clone().sub(lastMp):null;lastMp=mp;
+    H.forEach((h,i)=>{
+      const k=9.8/h.L;
+      const bx=h.px+h.dx,by=h.py-Math.sqrt(Math.max(h.L*h.L-h.dx*h.dx-h.dz*h.dz,.01));
+      if(grab===h&&mp){const tx=THREE.MathUtils.clamp(mp.x-h.px,-h.L*.8,h.L*.8);h.vx+=(tx-h.dx)*40*dt;h.vx*=.8}
+      else{
+        h.vx+=-k*h.dx*dt;h.vz+=-k*h.dz*dt;
+        if(mv&&!RM){const d=Math.hypot(mp.x-bx,mp.y-(by-h.m.s.y/2));if(d<h.m.big*.7){h.vx+=mv.x*1.8;h.vz+=Math.abs(mv.x)*.6*(Math.random()-.5);h.vr+=mv.x*3}}
+      }
+      h.vx*=1-.6*dt;h.vz*=1-.6*dt;h.dx+=h.vx*dt;h.dz+=h.vz*dt;
+      // slow spin on the wire, like garments on display
+      h.vr+=(RM?0:.25-h.vr)*.4*dt;h.vr*=1-.3*dt;h.ry+=h.vr*dt;
+      const y=h.py-Math.sqrt(Math.max(h.L*h.L-h.dx*h.dx-h.dz*h.dz,.01));
+      h.bob.position.set(h.px+h.dx,y,h.pz+h.dz);
+      h.bob.rotation.set(Math.asin(h.dz/h.L),0,-Math.asin(h.dx/h.L));
+      h.yaw.rotation.y=h.ry;
+      const a=h.wire.geometry.attributes.position;a.setXYZ(0,h.px,h.py,h.pz);a.setXYZ(1,h.bob.position.x,y,h.bob.position.z);a.needsUpdate=true;
+      // unbolt: out, hold, pop back in
+      const u=now-h.t0;let e=0;
+      if(u<.7)e=ease(u/.7);else if(u<1.5)e=1;else if(u<2.3)e=1-back((u-1.5)/.8);else e=0;
+      h.m.list.forEach(p=>{p.o.position.copy(p.home).addScaledVector(p.dir,Math.max(e,-.08)*(p.hw?1.2:1))});
+    });
+    hr.render(scene,cam);
+  }
+  tick();
+}
+
+/* ---------- STORY: flat stack → assembled, driven by scroll ---------- */
+const sc=document.getElementById('story');let sr;try{sr=makeRenderer(sc)}catch(e){}
+if(sr){
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.01,100);envFor(sr,scene);lights(scene);
+  const g=await getModel('elevador');
+  // separate copy of materials is not needed: finish switch applies here too
+  const m=parts(g);scene.add(m.root);
+  // flat pose: each sheet lies down, stacked; hardware laid out in a row in front
+  const sheets=m.list.filter(p=>!p.hw).sort((a,b)=>b.size.x*b.size.z+b.size.y*b.size.x-(a.size.x*a.size.z+a.size.y*a.size.x));
+  const AX=[new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1)];
+  let yStack=0;const tmp=new THREE.Box3(),v=new THREE.Vector3();
+  sheets.forEach(p=>{
+    p.o.position.copy(p.home);p.o.quaternion.copy(p.homeQ);p.o.updateMatrixWorld(true);
+    tmp.setFromObject(p.o);tmp.getSize(v);const a=[v.x,v.y,v.z],k=a.indexOf(Math.min(...a));const q=new THREE.Quaternion();
+    if(k===0)q.setFromAxisAngle(AX[2],Math.PI/2);else if(k===2)q.setFromAxisAngle(AX[0],-Math.PI/2);
+    p.o.quaternion.premultiply(q);p.o.updateMatrixWorld(true);tmp.setFromObject(p.o);tmp.getSize(v);
+    if(v.z>v.x){p.o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AX[1],Math.PI/2));p.o.updateMatrixWorld(true);tmp.setFromObject(p.o);tmp.getSize(v)}
+    const c=tmp.getCenter(new THREE.Vector3());
+    // target in root-local space: centred under the model, stacked from the floor
+    const tgt=new THREE.Vector3(m.c.x,m.box.min.y+yStack+v.y/2,m.c.z-.05);
+    p.flat=p.o.position.clone().add(tgt.sub(c));p.flatQ=p.o.quaternion.clone();yStack+=v.y+.004;
+  });
+  const hw=m.list.filter(p=>p.hw);const cols=Math.ceil(hw.length/3);
+  hw.forEach((p,i)=>{
+    p.o.position.copy(p.home);p.o.quaternion.copy(p.homeQ);p.o.updateMatrixWorld(true);tmp.setFromObject(p.o);const c=tmp.getCenter(new THREE.Vector3()),s=tmp.getSize(new THREE.Vector3());
+    const col=i%cols,row=Math.floor(i/cols);
+    const tgt=new THREE.Vector3(m.c.x-.3+col*(.6/Math.max(cols-1,1)),m.box.min.y+s.y/2,m.c.z+.24+row*.045);
+    p.flat=p.o.position.clone().add(tgt.sub(c));p.flatQ=p.o.quaternion.clone();
+  });
+  const N={sheets:sheets.length,bolts:hw.filter(p=>p.kind.startsWith('tornillo')).length,nuts:hw.filter(p=>p.kind.startsWith('tuerca')).length,sp:hw.filter(p=>p.kind.startsWith('separador')).length};
+  const C=[
+    ['Riser 700 · in the box','Flat.',`${N.sheets} sheets of 5 mm aluminium, stacked. Nothing pre-assembled, nothing welded. The whole riser travels in one long box.`],
+    ['Riser 700 · one joint',`${N.bolts} bolts.`,`${N.bolts} bolts, ${N.nuts} sleeve nuts, ${N.sp} rubber spacers and one 5 mm key. The same joint at every corner.`],
+    ['Riser 700 · 700 × 280 × 100 mm','Popped up.','Screen up, keyboard under. Unbolt it any time and it goes back in the box.']];
+  m.root.position.set(-m.c.x,-m.box.min.y,-m.c.z);
+  const ck=document.getElementById('capk'),ch=document.getElementById('caph'),cp=document.getElementById('capp'),st=[0,1,2].map(i=>document.getElementById('s'+i));
+  let stage=-1;
+  const setStage=i=>{if(i===stage)return;stage=i;ck.textContent=C[i][0];ch.textContent=C[i][1];cp.textContent=C[i][2];st.forEach((s,j)=>s.classList.toggle('on',j<=i))};
+  const flat=document.getElementById('flat');
+  function size(){const r=sc.getBoundingClientRect();sr.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+  size();addEventListener('resize',size);
+  let vis=false;new IntersectionObserver(([en])=>{vis=en.isIntersecting}).observe(flat);
+  const q=new THREE.Quaternion(),clock=new THREE.Clock();
+  function frame(){
+    requestAnimationFrame(frame);if(!vis)return;
+    const r=flat.getBoundingClientRect(),p=THREE.MathUtils.clamp(-r.top/(r.height-innerHeight),0,1);
+    setStage(p<.3?0:p<.72?1:2);
+    sheets.forEach((s,i)=>{const t=ease(THREE.MathUtils.clamp((p-.12-i*.06)/.3,0,1));s.o.position.lerpVectors(s.flat,s.home,t);q.copy(s.flatQ).slerp(s.homeQ,t);s.o.quaternion.copy(q);
+      if(t>0&&t<1)s.o.position.y+=Math.sin(t*Math.PI)*.18});
+    hw.forEach((h,i)=>{const t=ease(THREE.MathUtils.clamp((p-.5-(i%8)*.02)/.22,0,1));h.o.position.lerpVectors(h.flat,h.home,t);if(t>0&&t<1)h.o.position.y+=Math.sin(t*Math.PI)*.12;h.o.quaternion.copy(h.flatQ)});
+    const a=-.7+p*1.3+(RM?0:Math.sin(clock.getElapsedTime()*.3)*.04),R=cam.aspect<.9?3:1.75;
+    cam.position.set(Math.sin(a)*R+(cam.aspect<.9?0:-.25),.55+.35*(1-p),Math.cos(a)*R);cam.lookAt(cam.aspect<.9?0:-.25,cam.aspect<.9?.32:.06,0);
+    sr.render(scene,cam);
+  }
+  frame();
+}
+</script>
+</body>
+</html>

@@ -28,7 +28,7 @@ input[type=range]{width:100%;accent-color:var(--signal)}
 .chk{display:flex;gap:8px;align-items:center}
 .sel{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:8px 0;min-height:58px}
 .sel b{display:block;font:600 15px/1.2 inherit}
-ul{list-style:none;margin:0;padding:0}
+ul{list-style:none;margin:0;padding:0}ol{margin:0;padding-left:26px}#order li{display:list-item;cursor:default;color:var(--ink)}#how{margin:10px 0 0;color:var(--muted)}#how:empty{display:none}
 li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--hair);cursor:pointer}
 li:hover,li.on{color:var(--signal)}
 .hint{color:var(--muted)}
@@ -48,6 +48,7 @@ body.embed header,body.embed nav{display:none}
 <div><h2 id="pname"></h2><div id="pes" class="mono hint"></div></div>
 <div class="mode mono" role="group" aria-label="Vista"><button type="button" id="mAss" aria-pressed="true">Montado</button><button type="button" id="mBox" aria-pressed="false">En la caja</button></div>
 <div id="boxinfo" class="mono hint" hidden></div>
+<div id="load" class="mono" hidden><div class="hint" style="margin-bottom:6px">Orden de carga, de abajo arriba</div><ol id="order"></ol><p id="how"></p></div>
 <label class="r mono">Separación<input id="ex" type="range" min="0" max="1" step="0.01" value="0.55"></label>
 <label class="chk mono"><input id="hw" type="checkbox" checked> Tornillería</label>
 <label class="chk mono"><input id="spin" type="checkbox"> Girar solo</label>
@@ -61,6 +62,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { PACK, HOW } from './pack.js';
 
 const P = [
  ["elevador","Riser 700","Elevador de pantalla",5],["caja_mesa","Box 350","Caja bajo mesa",3],["bandeja","Tray 350","Bandeja",3],
@@ -74,10 +76,7 @@ const QS = new URLSearchParams(location.search);
 if (QS.has('embed')) document.body.classList.add('embed');
 if (QS.has('bare')) document.body.classList.add('bare');
 let mode = QS.has('caja') ? 'box' : 'ass';
-// Caja de cada pieza (interior en mm, estimada; ver sección Packaging de la web)
-const PACK = { colgador:['S',200,150,70,1], bandeja:['M15',500,400,90,1], caja_mesa:['M15',500,400,90,1], modulo:['M15',500,400,120,1], mesilla:['M25',500,400,170,1],
-  drawer:['M25',500,400,240,1], drawer3:['M25',500,400,240,3], aparador_pared:['M25',500,400,210,2], colgador_largo:['L',1000,300,90,1], balda_doble:['L',1000,300,100,1],
-  elevador:['L',1000,300,130,1], zapatero:['XL',1030,570,180,1], mesa_cafe:['XL',1030,570,130,1] };
+// Colocación de cada chapa en su caja: pack.js (posiciones comprobadas con el modelo, sin choques)
 
 const stage = document.getElementById('stage'), msg = document.getElementById('msg');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -128,7 +127,7 @@ function build(g, p) {
     if (!raw.includes('__')) return;
     const [kind, rest] = raw.split('__'); const name = fix(rest.replace(/_\d+$/, '')).replace(' (opcional)', '');
     const hw = kind === 'hw';
-    o.userData = { kind, name: hw ? (HW[name] || name) : name, hw };
+    o.userData = { kind, idx: +(rest.match(/_(\d+)$/) || [0, -1])[1], name: hw ? (HW[name] || name) : name, hw };
     o.traverse(m => { if (m.isMesh) { m.material = hw ? MAT.hw : (MAT[kind] || MAT.panel); m.userData.g = o;
       if (!hw && !m.userData.edges) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), edgeMat); m.add(e); m.userData.edges = e; } } });
     groups.push(o);
@@ -152,23 +151,33 @@ function build(g, p) {
     return { o, cc, ss, lo, hi, role, ax: -1 };
   });
   const thin = i => [0, 1, 2].reduce((b, k) => i.ss[k] < i.ss[b] ? k : b, 0);
-  info.forEach(i => { if (i.role === 'panel' || i.role === 'spacer') i.ax = thin(i); });
+  // Los ganchos no tienen una cara fina clara: se separan en la dirección de su tornillo.
+  info.forEach(i => { const o = [...i.ss].sort((a, b) => a - b); if (i.role === 'spacer' || (i.role === 'panel' && o[0] < 0.6 * o[1])) i.ax = thin(i); });
   const spacers = info.filter(i => i.role === 'spacer');
   info.forEach(i => {
     if (i.ax >= 0) return;
     let best = null, bd = Infinity;
     spacers.forEach(s => { const d = Math.hypot(...[0, 1, 2].map(k => i.cc[k] - s.cc[k])); if (d < bd) { bd = d; best = s; } });
-    if (best && bd < 0.08 * big) { i.ax = best.ax; return; }
+    if (best && (bd < 0.08 * big || i.role === 'panel')) { i.ax = best.ax; return; }
     const vv = [0, 1, 2].map(k => (i.cc[k] - C[k]) / Math.max(E[k], 1e-6));
     i.ax = [0, 1, 2].reduce((b, k) => Math.abs(vv[k]) > Math.abs(vv[b]) ? k : b, 0);
   });
   info.forEach(i => {
     const a = i.ax, out = i.cc[a] >= C[a];
     // La cabeza del tornillo queda por fuera; la tuerca de manguito, por dentro.
-    i.key = i.role === 'bolt' ? (out ? i.hi[a] : i.lo[a]) : i.role === 'nut' ? (out ? i.lo[a] : i.hi[a]) : i.cc[a];
+    i.key = i.role === 'bolt' ? (out ? i.hi[a] : i.lo[a]) : i.role === 'nut' ? (out ? i.lo[a] : i.hi[a])
+      : i.role === 'panel' && i.hi[a] - i.lo[a] > 10 ? (out ? i.hi[a] : i.lo[a]) : i.cc[a]; // en las chapas en U cuenta la cara de fuera
   });
   const base = 0.12 * big, gap = 0.07 * big;
-  [0, 1, 2].forEach(a => {
+  // Piezas de pared con una sola pila (balda y colgadores): todo se separa hacia delante, en el orden de la unión.
+  const single = spacers.length > 0 && spacers.every(s => s.ax === 2);
+  if (single) {
+    const kz = i => i.role === 'panel' ? i.hi[2] - 1 : i.role === 'bolt' ? i.lo[2] : i.role === 'nut' ? i.hi[2] : i.cc[2];
+    const lv = [...new Set(info.map(i => Math.round(kz(i) * 2) / 2))].sort((p, q) => q - p), ly = [];
+    lv.forEach(v => { if (!ly.length || ly[ly.length - 1] - v > 0.6) ly.push(v); });
+    const g1 = (big < 300 ? 0.2 : 0.09) * big;
+    info.forEach(i => { let r = 0; ly.forEach((l, k) => { if (Math.abs(l - kz(i)) <= 0.6) r = k; }); i.o.userData.dir = new THREE.Vector3(0, 0, -r * g1); });
+  } else [0, 1, 2].forEach(a => {
     const on = info.filter(i => i.ax === a);
     for (const side of [1, -1]) {
       const s = on.filter(i => (side > 0) === (i.key >= C[a]));
@@ -189,49 +198,46 @@ function build(g, p) {
   msg.hidden = true;
 }
 
-let boxGroup = null, packItems = [], packInfo = null, bag = null;
+let boxGroup = null, packItems = [], bags = [];
 const V = () => new THREE.Vector3(), AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
+const GAPZ = 120; let stepY = 60;
 function buildPack(p) {
-  const B = PACK[p[0]] || ['M25', 500, 400, 250, 1]; const [ref, bx, bz, bh, nBox] = B;
-  packItems = [];
-  groups.filter(o => !o.userData.hw).forEach(o => {
-    o.position.copy(o.userData.home); o.quaternion.copy(o.userData.homeQ); o.updateMatrixWorld(true);
-    const b = new THREE.Box3().setFromObject(o), s = b.getSize(V()), sz = [s.x, s.y, s.z];
-    const k = sz.indexOf(Math.min(...sz)), q = new THREE.Quaternion();
-    if (k === 0) q.setFromAxisAngle(AX[2], Math.PI / 2); else if (k === 2) q.setFromAxisAngle(AX[0], -Math.PI / 2);
-    o.quaternion.premultiply(q); o.updateMatrixWorld(true); b.setFromObject(o); b.getSize(s);
-    if (s.z > s.x) { o.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(AX[1], Math.PI / 2)); o.updateMatrixWorld(true); b.setFromObject(o); b.getSize(s); }
-    packItems.push({ o, q: o.quaternion.clone(), pos: o.position.clone(), c: b.getCenter(V()), min: b.min.clone(), s: s.clone() });
-  });
-  packItems.sort((a, b) => b.s.x * b.s.z - a.s.x * a.s.z || b.s.y - a.s.y);
-  // Reparto en cajas (el cajón × 3 va en tres cajas M iguales)
-  packItems.forEach((it, i) => { it.box = i % nBox; });
-  const ys = Array(nBox).fill(10);
-  packItems.forEach(it => { it.y0 = ys[it.box]; it.layer = packItems.filter(o => o.box === it.box && o.y0 !== undefined && o !== it).length; ys[it.box] += it.s.y; });
-  boxGroup = new THREE.Group(); scene.add(boxGroup);
+  const B = PACK[p[0]]; packItems = []; stepY = Math.min(60, 0.7 * B.w / B.it.length);
+  const panels = groups.filter(o => !o.userData.hw), per = panels.length / B.n;
+  boxGroup = new THREE.Group(); scene.add(boxGroup); bags = [];
   const wire = new THREE.LineBasicMaterial({ color: 0x8a6a3a });
   const kraft = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.9, transparent: true, opacity: 0.12, depthWrite: false });
-  for (let i = 0; i < nBox; i++) {
-    const geo = new THREE.BoxGeometry(bx, bh, bz), z = i * (bz + 120);
-    const m = new THREE.Mesh(geo, kraft); m.position.set(0, bh / 2, z); boxGroup.add(m);
+  for (let k = 0; k < B.n; k++) {
+    const geo = new THREE.BoxGeometry(B.w, B.h, B.d), z = k * (B.d + GAPZ);
+    const m = new THREE.Mesh(geo, kraft); m.position.set(0, B.h / 2, z); boxGroup.add(m);
     const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), wire); e.position.copy(m.position); boxGroup.add(e);
+    B.it.forEach((it, layer) => {
+      const lo = new THREE.Vector3(it.p[0] - B.w / 2, it.p[1] + 10, it.p[2] - B.d / 2 + z);
+      if (it.b) {
+        const g = new THREE.Mesh(new THREE.BoxGeometry(...it.b), new THREE.MeshStandardMaterial({ color: 0xb08a55, roughness: 0.95 }));
+        g.position.set(lo.x + it.b[0] / 2, lo.y + it.b[1] / 2, lo.z + it.b[2] / 2); boxGroup.add(g); bags.push({ g, y: g.position.y, layer }); return;
+      }
+      const o = panels.find(q => q.userData.idx === it.i + k * per);
+      o.position.copy(o.userData.home); o.quaternion.copy(o.userData.homeQ).premultiply(new THREE.Quaternion(...it.q)); o.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(o);
+      packItems.push({ o, q: o.quaternion.clone(), pos: o.position.clone().add(lo).sub(b.min), layer });
+    });
   }
-  bag = new THREE.Mesh(new THREE.BoxGeometry(160, 15, 110), new THREE.MeshStandardMaterial({ color: 0xb08a55, roughness: 0.95 }));
-  bag.userData.bagY = ys[nBox - 1]; boxGroup.add(bag);
-  packInfo = { ref, bx, bz, bh, nBox, top: Math.max(...ys) };
-  document.getElementById('boxinfo').textContent = `${nBox > 1 ? nBox + ' × ' : ''}Caja ${ref} · interior ${bx} × ${bz} mm, cortada a ${bh} mm de alto (${ref==='XL'?'a medida, estimada':'de catálogo'}). Chapas planas, de mayor a menor; papel kraft entre chapas y la bolsa de tornillería encima.`;
+  const seen = {}; const list = document.getElementById('order'); list.innerHTML = '';
+  const steps = []; B.it.forEach(it => {
+    const n = it.b ? 'Bolsa de tornillería' : panels.find(q => q.userData.idx === it.i).userData.name.replace(/ (exterior|segunda)$/, '');
+    const t = n + (it.u === 'up' ? ' · alas arriba' : it.u === 'down' ? ' · alas abajo' : ''); const last = steps[steps.length - 1];
+    if (last && last.t === t) last.n++; else steps.push({ t, n: 1 });
+  });
+  steps.forEach(x => { const li = document.createElement('li'); li.textContent = (x.n > 1 ? x.n + ' × ' : '') + x.t; list.append(li); });
+  document.getElementById('how').textContent = HOW[p[0]] || '';
+  document.getElementById('boxinfo').textContent = `${B.n > 1 ? B.n + ' × ' : ''}Caja ${B.ref} · interior ${B.w} × ${B.d} mm, ${B.ref === 'M15' && B.h === 150 ? 'sin recortar, 150 mm de alto' : B.ref === 'XL' ? 'a medida, ' + B.h + ' mm de alto' : B.ref === 'S' ? B.h + ' mm de alto' : 'cortada a ' + B.h + ' mm de alto'}. Las chapas ocupan ${Math.round(B.top)} mm.`;
 }
 function applyEx() {
   const f = +document.getElementById('ex').value;
   if (mode === 'box') {
-    const g = 0.6 * f;
-    packItems.forEach(it => {
-      const z = it.box * (packInfo.bz + 120), y = it.y0 + it.layer * f * 90;
-      it.o.quaternion.copy(it.q);
-      it.o.position.copy(it.pos).add(new THREE.Vector3(-it.c.x, y - it.min.y, z - it.c.z));
-    });
-    const nb = packItems.filter(o => o.box === packInfo.nBox - 1).length;
-    bag.position.set(0, bag.userData.bagY + 8 + nb * f * 90, (packInfo.nBox - 1) * (packInfo.bz + 120));
+    packItems.forEach(it => { it.o.quaternion.copy(it.q); it.o.position.copy(it.pos); it.o.position.y += it.layer * f * stepY; });
+    bags.forEach(b => { b.g.position.y = b.y + b.layer * f * stepY; });
     return;
   }
   groups.forEach(o => { o.quaternion.copy(o.userData.homeQ); const w = o.userData.home.clone().addScaledVector(o.userData.dir, f); o.position.copy(o.parent.worldToLocal(w)); });
@@ -239,19 +245,19 @@ function applyEx() {
 function applyHw() { const on = document.getElementById('hw').checked && mode === 'ass'; groups.forEach(o => { if (o.userData.hw) o.visible = on; }); }
 function fit() {
   root.updateMatrixWorld(true);
-  const b = new THREE.Box3().setFromObject(root); if (mode === 'box' && boxGroup) b.union(new THREE.Box3().setFromObject(boxGroup));
+  const b = new THREE.Box3(); if (mode === 'box' && boxGroup) { b.setFromObject(boxGroup); packItems.forEach(i => b.expandByObject(i.o)); } else b.setFromObject(root);
   const c = b.getCenter(V()), s = b.getSize(V()), big = Math.max(s.x, s.y, s.z);
-  ctl.target.copy(c); cam.position.copy(c).add((mode === 'box' ? new THREE.Vector3(-1, 0.75, 1.15) : new THREE.Vector3(-1, 0.75, -1.15)).normalize().multiplyScalar(big * 2.4));
+  ctl.target.copy(c); cam.position.copy(c).add((mode === 'box' ? new THREE.Vector3(-1, 0.75, 1.15) : new THREE.Vector3(-1, 0.75, -1.15)).normalize().multiplyScalar(big * (big < 300 ? 3 : 2.6) * Math.max(1, 1.2 / cam.aspect)));
   cam.near = big / 100; cam.far = big * 40; cam.updateProjectionMatrix(); ctl.update();
 }
 function setMode(m) {
   mode = m;
   document.getElementById('mAss').setAttribute('aria-pressed', m === 'ass'); document.getElementById('mBox').setAttribute('aria-pressed', m === 'box');
-  document.getElementById('boxinfo').hidden = m !== 'box';
+  document.getElementById('boxinfo').hidden = document.getElementById('load').hidden = m !== 'box';
   document.getElementById('hw').disabled = m === 'box';
   if (boxGroup) boxGroup.visible = m === 'box';
   if (m === 'box') document.getElementById('ex').value = 0; else if (+document.getElementById('ex').value === 0) document.getElementById('ex').value = 0.55;
-  if (m === 'box') { const e = document.getElementById('ex'); e.value = 1; applyEx(); fit(); e.value = 0; applyEx(); applyHw(); return; }
+  if (m === 'box') { const e = document.getElementById('ex'); e.value = 0.35; applyEx(); fit(); e.value = 0; applyEx(); applyHw(); return; }
   applyEx(); applyHw(); fit();
 }
 function pick(o) {
